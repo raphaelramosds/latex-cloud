@@ -1,0 +1,438 @@
+% ============================================================
+% Projeto final: separação de difrações sísmicas com c-DDPM
+% Reprodução melhorada de Zhang, Li & Huang (2024), IEEE TGRS
+% PPGEEC2327 — IA aplicada à geofísica — UFRN
+% Compilar: ./tectonic -X compile main.tex
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill,sectionpage=none]{metropolis}
+
+\usepackage{babel}
+\babelprovide[import,main]{portuguese}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\graphicspath{{figs/}}
+
+% ---------- Cores (próximas aos slides da disciplina) ----------
+\definecolor{verde}{HTML}{1E6B2E}
+\definecolor{verdeclaro}{HTML}{E8F3EA}
+\definecolor{laranja}{HTML}{C0561B}
+\definecolor{laranjaclaro}{HTML}{FBEDE4}
+\setbeamercolor{block title}{bg=verde,fg=white}
+\setbeamercolor{block body}{bg=verdeclaro,fg=black}
+\setbeamercolor{block title alerted}{bg=laranja,fg=white}
+\setbeamercolor{block body alerted}{bg=laranjaclaro,fg=black}
+\setbeamercolor{alerted text}{fg=laranja}
+
+\newcommand{\fonte}[1]{\par\vspace{2pt}{\scriptsize\color{gray} Fonte: #1}}
+
+% Slide só com uma figura: \figslide{título}{arquivo}{legenda}{fonte}
+\newcommand{\figslide}[4]{%
+  \begin{frame}{#1}
+    \centering
+    \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{#2}\\[2pt]
+    {\scriptsize #3}
+    \fonte{#4}
+  \end{frame}}
+
+% ---------- Estilo do fluxograma ----------
+\tikzset{
+  bloco/.style={draw=black, line width=1pt, rounded corners=3pt,
+                minimum width=2.25cm, minimum height=1.0cm,
+                align=center, font=\small\bfseries, fill=white},
+  destaque/.style={bloco, fill=verdeclaro, draw=verde},
+  seta/.style={-{Stealth[length=7pt]}, line width=2pt, draw=gray!70!black}
+}
+
+\title{Separação de difrações sísmicas com um modelo de difusão condicional (c-DDPM)}
+\subtitle{Reprodução melhorada de Zhang, Li \& Huang (2024), \textit{IEEE TGRS}, 62, 5912413}
+\author{Raphael Ramos da Silva}
+\institute{PPGEEC2327 -- Tópicos Especiais em Processamento Inteligente da Informação -- Prof. Tiago Barros -- UFRN}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================
+\section{Introdução}
+
+\begin{frame}{Difrações sísmicas}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Difrações nascem em feições \textbf{menores que o comprimento de onda}: falhas, fraturas, \textit{pinch-outs}, cavidades.
+        \item São fracas e se sobrepõem às reflexões, que as \textbf{mascaram}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Problema}
+        \centering
+        $\mathbf{y} = \mathbf{x}_0 + \mathbf{r}$ \quad {\small (dado = difração + reflexão)}\\[2pt]
+        {\small Recuperar $\mathbf{x}_0$ a partir de $\mathbf{y}$, para depois migrá-lo e obter a \textbf{imagem de difração}.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\figslide{Difrações sísmicas: exemplo}{sheng_fig05.png}
+  {(a) dado \quad (b) só reflexão \quad (c) só difração}
+  {Sheng \& Zhao (2022), Fig. 5}
+
+% ------------------------------------------------------------
+\begin{frame}{Por que \textit{Deep Learning}?}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Métodos clássicos}
+      \begin{itemize}
+        \item Exploram a forma: reflexão $\approx$ plana, difração $=$ hipérbole.
+        \item \textbf{PWD}, domínio de mergulho, Radon, decomposição em modos ($f$-$k$).
+        \item Exigem \textbf{ajuste manual} de parâmetros a cada dado, ou um modelo de velocidade preciso.
+        \item Falham com reflexões de \textbf{alto mergulho}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Redes neurais}
+      \begin{itemize}
+        \item Depois de treinada, a rede separa \textbf{sem parâmetros} a ajustar.
+        \item Inferência rápida, aplicável a grandes volumes.
+        \item Rótulos sintéticos são \textbf{baratos}: modelagem convolucional gera o par (dado, difração) exato.
+      \end{itemize}
+      \vspace{4pt}
+      \begin{alertblock}{Desafio}
+        Generalizar do sintético para o \textbf{dado real}, cuja distribuição é diferente.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Revisão de Literatura}
+
+\begin{frame}{Trabalhos relacionados}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+    \toprule
+    Trabalho & Método & Ideia principal \\
+    \midrule
+    Lowney et al. (2021) \newline \textit{Comput. Geosci.} &
+      Classificação supervisionada (MDDI) &
+      Entrada com vários domínios (ex.: Fourier) como atributos; classifica cada pixel em reflexão, difração ou ruído. Muito mais rápido que o PWD. \\
+    Sheng \& Zhao (2022) \newline \textit{Geophysics} &
+      CNN dilatada (DCNN) &
+      Regressão direta da difração, aprendizado residual e convolução dilatada; treino de campo com rótulos do PWD. \\
+    Lin et al. (2023) \newline \textit{Geophysics} &
+      Decomposição em modos geométricos (GMDF) &
+      Sem DL: reflexões são lineares e concentradas no domínio $f$-$k$; as difrações se espalham. \\
+    Bauer et al. (2025) \newline \textit{Geophysics} &
+      CNN (DiffractioNet) &
+      \textit{Patches} sintéticos somados a rótulos de campo da subtração coerente (CWS); vale para sísmica e GPR. \\
+    \midrule
+    \textbf{Zhang et al. (2024)} \newline \textit{IEEE TGRS} &
+      \textbf{Difusão condicional (c-DDPM)} &
+      \textbf{Modelo generativo}: gera a difração condicionado ao dado completo. Base deste projeto. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Destaque: Zhang, Li \& Huang (2024)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Separação de difrações no domínio de \textbf{afastamento comum} com um \textbf{c-DDPM}.
+        \item Treino 100\% \textbf{sintético}: modelagem convolucional + \textit{segmenting scenario}.
+        \item Comparado com \textbf{PWD} e \textbf{U-Net} (mesma arquitetura).
+        \item Testes: modelo de três camadas, \textbf{Pluto} e dado real \textbf{Viking Graben}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Argumento central}
+        A U-Net \textit{mapeia} o dado; o c-DDPM o usa como \textbf{condição} para gerar difrações, e generaliza melhor no dado real.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\figslide{Zhang et al. (2024): dados de treino}{cddpm_fig08.png}
+  {(a--d) dado completo \quad (e--h) só difrações}
+  {Zhang et al. (2024), Fig. 8}
+
+% ============================================================
+\section{Metodologia}
+
+\begin{frame}{Visão geral}
+  \centering
+  \begin{tikzpicture}[node distance=0.85cm, every node/.append style={minimum width=1.95cm}]
+    \node[bloco] (gen) {Gerador\\ sintético};
+    \node[bloco, right=of gen] (par) {Pares\\ $(\mathbf{y},\mathbf{x}_0)$};
+    \node[destaque, right=of par] (net) {c-DDPM\\ $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$};
+    \node[bloco, right=of net] (pat) {\textit{Patches}\\ do dado real};
+    \node[bloco, right=of pat] (out) {Difração\\ $\hat{\mathbf{x}}_0$};
+    \draw[seta] (gen) -- (par);
+    \draw[seta] (par) -- (net);
+    \draw[seta] (net) -- (pat);
+    \draw[seta] (pat) -- (out);
+    \node[below=2pt of net, font=\scriptsize, color=gray] {treino};
+    \node[below=2pt of pat, font=\scriptsize, color=gray] {amostragem + média};
+  \end{tikzpicture}
+
+  \vspace{14pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{Alvo} $\mathbf{x}_0$: seção só com difrações.
+        \item \textbf{Condição} $\mathbf{y}$: seção completa (reflexão + difração + ruído).
+        \item A rede aprende a \textbf{remover ruído} de $\mathbf{x}_t$, guiada por $\mathbf{y}$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Implementação (\texttt{diffsep})}
+        PyTorch, dados em formato SU\\
+        U-Net condicional + difusão de $T=1000$ passos\\
+        Inferência em \textit{patches} $128\times128$
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\figslide{Modelo de difusão: processos direto e reverso}{cddpm_fig02.png}
+  {$q$: processo direto (adiciona ruído) \quad $p_\theta$: processo reverso (remove ruído guiado por $\mathbf{y}$)}
+  {Zhang et al. (2024), Fig. 2}
+
+\begin{frame}{Modelo de difusão: equações}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Direto} ($q$, fixo): adiciona ruído gaussiano
+      \[
+        \mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\bm{\epsilon},
+        \quad \bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})
+      \]
+      {\small $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, agenda de ruído \textbf{cosseno}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Reverso} ($p_\theta$, aprendido): remove ruído guiado por $\mathbf{y}$
+      \[
+        \mathbf{x}_{t-1} = \frac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t - \frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)\Big) + \sigma_t\mathbf{z}
+      \]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Treino e amostragem}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Treino} (Algoritmo 1)
+      \begin{enumerate}
+        \item Sorteia um par $(\mathbf{x}_0,\mathbf{y})$ do dataset.
+        \item Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
+        \item Monta $\mathbf{x}_t$ pelo processo direto.
+        \item Minimiza o \textbf{MAE} entre o ruído real e o previsto:
+      \end{enumerate}
+      \[
+        L = \frac{1}{n}\sum_{i=1}^{n}\big|\epsilon_i - \epsilon_{\theta,i}(\mathbf{x}_t,\mathbf{y},t)\big|
+      \]
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Amostragem} (Algoritmo 2)
+      \begin{enumerate}
+        \item Parte de ruído puro $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
+        \item Para $t=T,\dots,1$: aplica o passo reverso com $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
+        \item Devolve $\hat{\mathbf{x}}_0$: as difrações de $\mathbf{y}$.
+      \end{enumerate}
+      \vspace{4pt}
+      \begin{alertblock}{Custo}
+        \small
+        São $T=1000$ passagens pela rede por \textit{patch}: a inferência é muito mais lenta que a de uma U-Net.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\figslide{Arquitetura: U-Net condicional}{cddpm_fig03.png}
+  {U-Net com blocos ResNet, autoatenção (MidAtten) e \textit{embedding} do passo $t$}
+  {Zhang et al. (2024), Fig. 3}
+
+\begin{frame}{Arquitetura: detalhes}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Entrada: $\mathbf{x}_t$ e $\mathbf{y}$ \textbf{concatenados} nos canais.
+        \item 5 níveis de blocos ResNet no codificador e no decodificador, com \textit{skip connections}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item \textbf{MidAtten}: autoatenção no gargalo.
+        \item $t$ entra por \textit{embedding} senoidal em todos os blocos.
+        \item Canais: $64\times[1,1,2,2,4]$, GroupNorm.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Geração dos dados de treino}
+  \textbf{Modelagem convolucional} (Algoritmo 3)
+      \begin{itemize}
+        \item Refletores com tendências \textbf{senoidais}; 5 a 50 por modelo.
+        \item 0 a 4 difrações por refletor, com \textbf{ápice sobre o refletor}.
+        \item Difração: amplitude menor e frequência maior que a reflexão.
+        \item Wavelet Ricker; ruído gaussiano (SNR 5--20 dB) \textbf{só no dado}.
+        \item \textit{Segmenting scenario}: 1 a 4 faixas de modelos diferentes.
+      \end{itemize}
+\end{frame}
+
+\figslide{Geração dos dados: \textit{segmenting scenario}}{diffsep_segmenting.png}
+  {três modelos combinados em faixas inclinadas}
+  {\texttt{diffsep}, \texttt{notebooks/dataset.ipynb}}
+
+% ------------------------------------------------------------
+\begin{frame}{Treinamento e validação}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Como no artigo}
+      \begin{itemize}
+        \item 2896 modelos $256\times256$ $\rightarrow$ \textbf{11\,584} \textit{patches} $128\times128$.
+        \item Adam, $\alpha=10^{-4}$, lote 4, 277 épocas.
+        \item $T=1000$, agenda de ruído cosseno.
+      \end{itemize}
+      \vspace{4pt}
+      \textbf{Validação}
+      \begin{itemize}
+        \item \textit{Split} 80/20 \textbf{por modelo}: os 4 \textit{patches} de um modelo ficam no mesmo conjunto.
+        \item Loss de validação a cada época; guarda o melhor \textit{checkpoint}.
+        \item Amostra \textit{patches} de validação e mede MAE e SNR.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Opções adicionais}
+      \begin{itemize}
+        \item Média móvel exponencial (EMA) dos pesos.
+        \item \textit{Warmup} linear + decaimento cosseno de $\alpha$.
+        \item \textit{Clipping} do gradiente (norma $\le 1$).
+      \end{itemize}
+      \vspace{4pt}
+      \textbf{Inferência no dado real}
+      \begin{itemize}
+        \item \textit{Patches} $128\times128$ com passo 32 (75\% de sobreposição), recombinados pela \textbf{média}.
+        \item $\hat{\mathbf{x}}_0$ limitado a $[-10,10]$ a cada passo: evita que a amostragem divirja fora da distribuição de treino.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Melhorias em relação ao artigo}
+  \begin{alertblock}{Foco}
+    As mudanças estão na \textbf{geração dos dados de treino}: a arquitetura e o processo de difusão seguem o artigo.
+  \end{alertblock}
+  \vspace{6pt}
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Aspecto & Artigo & \texttt{diffsep} \\
+    \midrule
+    Abertura da difração & sorteada livremente & segue $v_{\mathrm{RMS}}(t_0)$ crescente \\
+    Escala de amplitude & sem normalização & divide pelo desvio padrão do \textit{patch} \\
+    Distância entre traços & fixa & sorteada em $[10, 60]$ m por modelo \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Melhoria 1: difrações com significado físico}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Tempo de trânsito} (ápice em $(x_0, t_0)$):
+      \[
+        t(x) = \sqrt{t_0^2 + \Big(\frac{2\,(x - x_0)\,\Delta x}{v}\Big)^2}
+      \]
+      \textbf{Velocidade RMS} por modelo, crescente com o tempo:
+      \[
+        v(t_0) = v_{\mathrm{topo}} + (v_{\mathrm{base}} - v_{\mathrm{topo}})\,\frac{t_0}{n_s - 1}
+      \]
+      {\small $v_{\mathrm{topo}} \le v_{\mathrm{base}}$ sorteadas em $[1500, 5000]$ m/s}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Consequência}
+        Como na Terra, difrações mais \textbf{atrasadas} no tempo são mais \textbf{abertas}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\figslide{Melhoria 1: difrações sobre os refletores}{diffsep_difracoes_unitarias.png}
+  {difrações unitárias (vermelho) sobre os refletores (cinza)}
+  {\texttt{diffsep}, \texttt{notebooks/dataset.ipynb}}
+
+% ------------------------------------------------------------
+\begin{frame}{Melhoria 2: normalização da seção de entrada}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item O sintético tem desvio padrão $\sim 0{,}3$; um dado real pode ter $\sim 10^{3}$.
+        \item Sem normalização, o dado real fica \textbf{fora da faixa} do treino.
+      \end{itemize}
+      \vspace{4pt}
+      \textbf{Fator por \textit{patch}} (só do dado completo):
+      \[
+        s = \operatorname{std}(\mathbf{y}), \qquad
+        \tilde{\mathbf{y}} = \mathbf{y}/s, \qquad
+        \tilde{\mathbf{x}}_0 = \mathbf{x}_0/s
+      \]
+      Na inferência: $\hat{\mathbf{x}}_0 = s \cdot \text{c-DDPM}(\tilde{\mathbf{y}})$.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Por que o mesmo $s$ para $\mathbf{y}$ e $\mathbf{x}_0$?}
+        Preserva a razão difração / dado completo, que é a informação que a rede precisa aprender.
+      \end{block}
+      \vspace{4pt}
+      \begin{block}{Resultado}
+        A rede passa a independer da \textbf{escala absoluta} do dado: a mesma rede serve para dados de aquisições diferentes.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Melhoria 3: variação da distância entre traços}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Em traços, a forma da hipérbole depende só de $\Delta x / v$.
+        \item Com $\Delta x$ fixo, o treino cobre uma faixa estreita de curvaturas.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item $\Delta x$ sorteado em $[10, 60]$ m por modelo: os dados de teste têm $\Delta x$ entre 20 e 53 m.
+        \item Velocidade crescente e $\Delta x$ sorteado, combinados, cobrem as curvaturas dos dados reais.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\figslide{Melhorias 1 e 3: forma das hipérboles}{melhorias_difracoes.png}
+  {(a) abertura aleatória, como no artigo \quad (b) velocidade crescente com $t_0$ \quad (c) efeito de $\Delta x$}
+  {elaborado pelo autor}
+
+% ------------------------------------------------------------
+\begin{frame}[standout]
+  Obrigado!
+\end{frame}
+
+\end{document}
