@@ -538,39 +538,18 @@
 
 % ------------------------------------------------------------
 \begin{frame}{Melhoria 5: média móvel exponencial (EMA) dos pesos}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item Com lote 4, os pesos $\theta$ oscilam bastante de um passo para o outro.
-        \item Mantém-se uma cópia suavizada dos pesos, atualizada a cada passo $n$ do otimizador:
-      \end{itemize}
-      \[
-        \theta_{\mathrm{EMA}} \leftarrow d\,\theta_{\mathrm{EMA}} + (1-d)\,\theta
-      \]
-      \[
-        d = \min\Big(0{,}999,\ \frac{1+n}{10+n}\Big)
-      \]
-      {\small No início $d$ é pequeno, e a EMA não fica presa na inicialização aleatória.}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Onde a EMA é usada}
-        \vspace{2pt}
-        \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt}
-        \raggedright
-        Loss de validação e escolha do melhor \textit{checkpoint}\\
-        Amostragem na validação e no dado real
-        \vspace{2pt}
-      \end{block}
-      \vspace{4pt}
-      \begin{block}{Por quê?}
-        \vspace{2pt}
-        \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt}
-        \raggedright
-        Prática padrão em modelos de difusão (Ho et al., 2020): pesos suavizados geram amostras mais estáveis e de melhor qualidade.
-        \vspace{2pt}
-      \end{block}
-    \end{column}
-  \end{columns}
+  \begin{itemize}
+    \item Com lote 4, os pesos $\theta$ oscilam bastante de um passo para o outro.
+    \item Mantém-se uma cópia suavizada dos pesos, atualizada a cada passo $n$ do otimizador:
+  \end{itemize}
+  \[
+    \theta_{\mathrm{EMA}} \leftarrow d\,\theta_{\mathrm{EMA}} + (1-d)\,\theta,
+    \qquad
+    d = \min\Big(0{,}999,\ \frac{1+n}{10+n}\Big)
+  \]
+  \begin{itemize}
+    \item No início $d$ é pequeno, e a EMA não fica presa na inicialização aleatória.
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
