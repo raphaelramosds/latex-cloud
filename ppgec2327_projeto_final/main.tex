@@ -76,7 +76,7 @@
 \newcommand{\resultado}[2]{%
   \IfFileExists{figs/resultado_#2_completo.png}
     {\figslide{#1: seção completa}{resultado_#2_completo.png}
-      {Seção completa\\{\scriptsize\texttt{\detokenize{#2}.su}}}{dado de entrada}}
+      {Seção completa\\{\scriptsize\def\UrlBreaks{\do\_}\urlstyle{tt}\nolinkurl{#2.su}}}{dado de entrada}}
     {\slidepreencher{#1: seção completa}}
   \IfFileExists{figs/resultado_#2_difracoes.png}
     {\figslide{#1: difrações separadas}{resultado_#2_difracoes.png}
@@ -588,7 +588,7 @@
 \resultado{\texttt{dadoBP-o100}}{dadoBP_offset_100_ganho_fil_taper}
 
 \subsection{Pluto}
-\resultado{Pluto}{pluto}
+\resultado{Pluto}{P15shots150f_endon_0ph_completo_offset_900}
 
 \subsection{Viking Graben}
 \resultado{Viking Graben}{viking}
