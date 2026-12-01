@@ -573,6 +573,31 @@
   \end{columns}
 \end{frame}
 
+% ------------------------------------------------------------
+\subsection{Configuração do treino}
+
+\begin{frame}{Configuração do treino}
+  \centering
+  \begin{tabular*}{0.8\textwidth}{@{}l@{\extracolsep{\fill}}l@{}}
+    \toprule
+    Dataset & 2896 modelos (seções de $256\times256$) \\
+    \textit{Patches} & 4 por seção, de $128\times128$ (11\,584 no total) \\
+    Treino & 2316 modelos (9264 \textit{patches}) \\
+    Validação & 580 modelos (2320 \textit{patches}) \\
+    Distância entre traços & $\Delta x \in [10, 60]$ m \\
+    \midrule
+    Épocas & 277 \\
+    Lote & 4 \\
+    Canais base da U-Net & 64 \\
+    Otimizador & Adam, $\alpha = 10^{-4}$ fixo \\
+    \textit{Clipping} do gradiente & norma $\le 1$ \\
+    EMA dos pesos & $d = 0{,}999$ \\
+    \midrule
+    GPU & NVIDIA T1000 (8 GB) \\
+    \bottomrule
+  \end{tabular*}
+\end{frame}
+
 % ============================================================
 \section{Resultados}
 
