@@ -216,102 +216,117 @@
 \begin{frame}{Destaque: Zhang, Li \& Huang (2024)}
   \begin{itemize}
     \item Separação de difrações no domínio de afastamento comum (\textit{common offset}) com um c-DDPM (\textit{conditional Denoising Diffusion Probabilistic Model}, modelo probabilístico de difusão com remoção de ruído condicional).
-    \item Treino 100\% sintético: modelagem convolucional + \textit{segmenting scenario}.
-    \item Comparado com PWD (\textit{Plane Wave Destruction}, método clássico) e U-Net (mesma arquitetura).
-    \item Testes: modelo de três camadas, Pluto e dado real Viking Graben.
+    % \item Treino 100\% sintético: modelagem convolucional + \textit{segmenting scenario}.
+    % \item Comparado com PWD (\textit{Plane Wave Destruction}, método clássico) e U-Net (mesma arquitetura).
+    % \item Testes: modelo de três camadas, Pluto e dado real Viking Graben.
   \end{itemize}
-  \vspace{8pt}
-  \begin{block}{Argumento central}
-    \vspace{2pt}
-    \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt}
-    A U-Net \textit{mapeia} o dado; o c-DDPM o usa como condição para gerar difrações, e generaliza melhor no dado real.
-    \vspace{2pt}
-  \end{block}
-\end{frame}
-
-% ------------------------------------------------------------
-\subsection{Visão geral}
-
-\begin{frame}{Visão geral}
+  \vspace{4pt}
   \centering
-  \begin{tikzpicture}[node distance=0.6cm, every node/.append style={minimum width=1.9cm}]
-    \node[bloco] (gen) {Gerador\\ sintético};
-    \node[bloco, right=of gen] (par) {Pares\\ $(\mathbf{y},\mathbf{x}_0)$};
-    \node[destaque, right=of par] (net) {c-DDPM\\ $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$};
-    \node[bloco, right=of net] (pat) {\textit{Patches}\\ do dado real};
-    \node[bloco, right=of pat] (out) {Difração\\ $\hat{\mathbf{x}}_0$};
-    \draw[seta] (gen) -- (par);
-    \draw[seta] (par) -- (net);
-    \draw[seta] (net) -- (pat);
-    \draw[seta] (pat) -- (out);
-    \node[below=2pt of net, font=\scriptsize] {Treino};
-    \node[below=2pt of pat, font=\scriptsize] {Amostragem};
-  \end{tikzpicture}
-
-  \vspace{14pt}
-  \raggedright
-  \begin{itemize}
-    \item Alvo $\mathbf{x}_0$: seção só com difrações.
-    \item Condição $\mathbf{y}$: seção completa (reflexão + difração + ruído).
-    \item A rede aprende a remover ruído de $\mathbf{x}_t$, guiada por $\mathbf{y}$.
-  \end{itemize}
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tikzpicture}[
+      img/.style={inner sep=0pt, anchor=south west},
+      corte/.style={draw=laranja, line width=0.8pt, dashed},
+      rot/.style={font=\scriptsize, align=center},
+      etapa/.style={font=\small\bfseries, text=azul}]
+    % ---------- Treino ----------
+    \node[etapa, anchor=west] at (0,1.95) {Treino (dado sintético)};
+    \node[img] (sy) at (0,0) {\includegraphics[width=1.5cm,height=1.5cm]{pipeline_sint_y.png}};
+    \node[img] (sx) at (1.7,0) {\includegraphics[width=1.5cm,height=1.5cm]{pipeline_sint_x0.png}};
+    \draw[corte] (0.234,0.375) rectangle (0.984,1.125);
+    \draw[corte] (1.934,0.375) rectangle (2.684,1.125);
+    \node[rot, below=1pt of sy] {$\mathbf{y}$: completo};
+    \node[rot, below=1pt of sx] {$\mathbf{x}_0$: difrações};
+    \draw[seta] (3.35,0.75) -- node[rot, above] {recorte} (4.15,0.75);
+    \node[img] (py) at (4.3,0.3) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_sint_y_patch.png}};
+    \node[img] (px) at (5.3,0.3) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_sint_x0_patch.png}};
+    \node[rot, below=1pt of py.south east, xshift=0.05cm] {par $(\mathbf{y},\mathbf{x}_0)$,\\ $128\times128$};
+    % ---------- c-DDPM ----------
+    \node[destaque] (net) at (8.0,-0.6) {c-DDPM\\ $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$};
+    \draw[seta] (6.35,0.75) -| node[rot, above, pos=0.25] {treina} (net.north);
+    % ---------- Inferência ----------
+    \node[etapa, anchor=west] at (0,-1.05) {Inferência (dado real)};
+    \node[img] (ry) at (0,-3.0) {\includegraphics[width=3.0cm,height=1.5cm]{pipeline_real_y.png}};
+    \foreach \c in {180,212,244}
+      \draw[corte] ({\c/512*3.0},-2.625) rectangle ({(\c+128)/512*3.0},-1.875);
+    \node[rot, below=1pt of ry] {$\mathbf{y}$ recortado em \textit{patches} sobrepostos};
+    \draw[seta] (3.35,-2.25) -- (4.15,-2.25);
+    \foreach \k/\d in {0/0.0,1/0.15,2/0.3}
+      \node[img, draw=gray] at ({4.3+\d},{-2.85+\d}) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_real_y_p\k.png}};
+    \node[rot] at (4.9,-3.25) {\textit{patches} $\mathbf{y}_i$};
+    \draw[seta] (5.65,-2.25) -| node[rot, below, pos=0.25] {amostra} (net.south);
+    \draw[seta] (net.east) -| (10.0,-1.75);
+    \foreach \k/\d in {0/0.0,1/0.15,2/0.3}
+      \node[img, draw=gray] at ({9.55+\d},{-2.85+\d}) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_real_x0_p\k.png}};
+    \node[rot] at (10.15,-3.25) {$\hat{\mathbf{x}}_{0,i}$};
+    \draw[seta] (10.9,-2.25) -- (11.7,-2.25);
+    \node[img] (rx) at (11.85,-3.0) {\includegraphics[width=3.0cm,height=1.5cm]{pipeline_real_x0.png}};
+    \node[rot, below=1pt of rx] {difrações $\hat{\mathbf{x}}_0$ da seção};
+  \end{tikzpicture}}
+  % \vspace{8pt}
+  % \begin{block}{Argumento central}
+  %   \vspace{2pt}
+  %   \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt}
+  %   A U-Net \textit{mapeia} o dado; o c-DDPM o usa como condição para gerar difrações, e generaliza melhor no dado real.
+  %   \vspace{2pt}
+  % \end{block}
 \end{frame}
+
 
 % ------------------------------------------------------------
-\subsection{Modelo de difusão}
+% \subsection{Modelo de difusão}
 
-\begin{frame}{Modelo de difusão}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \small
-      Direto ($q$, fixo): adiciona ruído gaussiano
-      \[
-        \mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\bm{\epsilon},
-        \quad \bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})
-      \]
-      {\footnotesize $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, agenda de ruído cosseno}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \small
-      Reverso ($p_\theta$, aprendido): remove ruído guiado por $\mathbf{y}$
-      \[
-        \mathbf{x}_{t-1} = \frac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t - \frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)\Big) + \sigma_t\mathbf{z}
-      \]
-    \end{column}
-  \end{columns}
-  \vspace{6pt}
-  \centering
-  \includegraphics[width=0.9\textwidth,height=0.42\textheight,keepaspectratio]{cddpm_fig02.png}\\[2pt]
-  {\legenda Processo direto $q$ (adiciona ruído) e reverso $p_\theta$ (remove ruído, guiado por $\mathbf{y}$).\\ Fonte: Zhang et al. (2024), Fig. 2.}
-\end{frame}
+% \begin{frame}{Modelo de difusão}
+%   \begin{columns}[T]
+%     \begin{column}{0.48\textwidth}
+%       \small
+%       Direto ($q$, fixo): adiciona ruído gaussiano
+%       \[
+%         \mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\bm{\epsilon},
+%         \quad \bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})
+%       \]
+%       {\footnotesize $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, agenda de ruído cosseno}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \small
+%       Reverso ($p_\theta$, aprendido): remove ruído guiado por $\mathbf{y}$
+%       \[
+%         \mathbf{x}_{t-1} = \frac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t - \frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)\Big) + \sigma_t\mathbf{z}
+%       \]
+%     \end{column}
+%   \end{columns}
+%   \vspace{6pt}
+%   \centering
+%   \includegraphics[width=0.9\textwidth,height=0.42\textheight,keepaspectratio]{cddpm_fig02.png}\\[2pt]
+%   {\legenda Processo direto $q$ (adiciona ruído) e reverso $p_\theta$ (remove ruído, guiado por $\mathbf{y}$).\\ Fonte: Zhang et al. (2024), Fig. 2.}
+% \end{frame}
 
-% ------------------------------------------------------------
-\begin{frame}{Treino e amostragem}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \textbf{Treino}
-      \begin{enumerate}
-        \item Sorteia um par $(\mathbf{x}_0,\mathbf{y})$ do dataset.
-        \item Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e o ruído $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
-        \item Processo direto: mistura $\mathbf{x}_0$ e $\bm{\epsilon}$ em $\mathbf{x}_t$.
-        \item A rede recebe $(\mathbf{x}_t,\mathbf{y},t)$ e \textbf{prevê} o ruído $\bm{\epsilon}$ que foi misturado: $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
-        \item Minimiza o MAE entre o ruído sorteado e o previsto:
-      \end{enumerate}
-      \[
-        L = \frac{1}{n}\sum_{i=1}^{n}\Big|\underbrace{\epsilon_i}_{\text{sorteado}} - \underbrace{\epsilon_{\theta,i}(\mathbf{x}_t,\mathbf{y},t)}_{\text{previsto pela rede}}\Big|
-      \]
-      {\footnotesize $i$ percorre os $n$ pixels do \textit{patch}.}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{Amostragem}
-      \begin{enumerate}
-        \item Parte de ruído puro $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
-        \item Para $t=T,\dots,1$: aplica o passo reverso com $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
-        \item Devolve $\hat{\mathbf{x}}_0$: as difrações de $\mathbf{y}$.
-      \end{enumerate}
-    \end{column}
-  \end{columns}
-\end{frame}
+% % ------------------------------------------------------------
+% \begin{frame}{Treino e amostragem}
+%   \begin{columns}[T]
+%     \begin{column}{0.48\textwidth}
+%       \textbf{Treino}
+%       \begin{enumerate}
+%         \item Sorteia um par $(\mathbf{x}_0,\mathbf{y})$ do dataset.
+%         \item Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e o ruído $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
+%         \item Processo direto: mistura $\mathbf{x}_0$ e $\bm{\epsilon}$ em $\mathbf{x}_t$.
+%         \item A rede recebe $(\mathbf{x}_t,\mathbf{y},t)$ e \textbf{prevê} o ruído $\bm{\epsilon}$ que foi misturado: $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
+%         \item Minimiza o MAE entre o ruído sorteado e o previsto:
+%       \end{enumerate}
+%       \[
+%         L = \frac{1}{n}\sum_{i=1}^{n}\Big|\underbrace{\epsilon_i}_{\text{sorteado}} - \underbrace{\epsilon_{\theta,i}(\mathbf{x}_t,\mathbf{y},t)}_{\text{previsto pela rede}}\Big|
+%       \]
+%       {\footnotesize $i$ percorre os $n$ pixels do \textit{patch}.}
+%     \end{column}
+%     \begin{column}{0.48\textwidth}
+%       \textbf{Amostragem}
+%       \begin{enumerate}
+%         \item Parte de ruído puro $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
+%         \item Para $t=T,\dots,1$: aplica o passo reverso com $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
+%         \item Devolve $\hat{\mathbf{x}}_0$: as difrações de $\mathbf{y}$.
+%       \end{enumerate}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
 
 % ------------------------------------------------------------
 \subsection{Arquitetura}
