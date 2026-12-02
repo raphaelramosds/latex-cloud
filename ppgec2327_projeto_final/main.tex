@@ -67,7 +67,7 @@
 \newcommand{\figslidelinhas}[4]{%
   \begin{frame}{#1}
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.71\textheight,keepaspectratio]{#2}\\[6pt]
+    \includegraphics[width=0.95\textwidth,height=0.64\textheight,keepaspectratio]{#2}\\[6pt]
     {\legenda #3. \mbox{Fonte: #4.}}
   \end{frame}}
 
@@ -317,7 +317,7 @@
 \subsection{Arquitetura}
 
 \figslidelinhas{Arquitetura: U-Net condicional}{cddpm_fig03.png}
-  {U-Net com blocos ResNet, autoatenção (MidAtten) e \textit{embedding} do passo $t$}
+  {Time Embedding: informa o passo $t$ (nível de ruído). Resnet blocks: extraem feições e reduzem/ampliam a resolução. MidAtten: relaciona regiões distantes do \textit{patch}. \textit{Skip connections}: levam os detalhes do \textit{encoder} ao \textit{decoder}. Output block: devolve $\bm{\epsilon}_\theta$}
   {Zhang et al. (2024), Fig. 3}
 
 % \begin{frame}{Arquitetura: blocos}
