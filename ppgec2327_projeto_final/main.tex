@@ -180,35 +180,35 @@
 \end{frame}
 
 % ------------------------------------------------------------
-\subsection{Trabalhos relacionados}
+% \subsection{Trabalhos relacionados}
 
-\begin{frame}{Trabalhos relacionados}
-  \centering
-  \footnotesize
-  \renewcommand{\arraystretch}{1.15}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
-    \toprule
-    Trabalho & Método & Ideia principal \\
-    \midrule
-    Lowney et al. (2021) \newline \textit{Comput. Geosci.} &
-      Classificação supervisionada (MDDI) &
-      Entrada com vários domínios (ex.: Fourier) como atributos; classifica cada pixel em reflexão, difração ou ruído. Muito mais rápido que o PWD. \\
-    Sheng \& Zhao (2022) \newline \textit{Geophysics} &
-      CNN dilatada (DCNN) &
-      Regressão direta da difração, aprendizado residual e convolução dilatada; treino de campo com rótulos do PWD. \\
-    Lin et al. (2023) \newline \textit{Geophysics} &
-      Decomposição em modos geométricos (GMDF) &
-      Sem DL: reflexões são lineares e concentradas no domínio $f$-$k$; as difrações se espalham. \\
-    Bauer et al. (2025) \newline \textit{Geophysics} &
-      CNN (DiffractioNet) &
-      \textit{Patches} sintéticos somados a rótulos de campo da subtração coerente (CWS); vale para sísmica e GPR. \\
-    \midrule
-    Zhang et al. (2024) \newline \textit{IEEE TGRS} &
-      Difusão condicional (c-DDPM) &
-      Modelo generativo: gera a difração condicionado ao dado completo. Base deste projeto. \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
+% \begin{frame}{Trabalhos relacionados}
+%   \centering
+%   \footnotesize
+%   \renewcommand{\arraystretch}{1.15}
+%   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+%     \toprule
+%     Trabalho & Método & Ideia principal \\
+%     \midrule
+%     Lowney et al. (2021) \newline \textit{Comput. Geosci.} &
+%       Classificação supervisionada (MDDI) &
+%       Entrada com vários domínios (ex.: Fourier) como atributos; classifica cada pixel em reflexão, difração ou ruído. Muito mais rápido que o PWD. \\
+%     Sheng \& Zhao (2022) \newline \textit{Geophysics} &
+%       CNN dilatada (DCNN) &
+%       Regressão direta da difração, aprendizado residual e convolução dilatada; treino de campo com rótulos do PWD. \\
+%     Lin et al. (2023) \newline \textit{Geophysics} &
+%       Decomposição em modos geométricos (GMDF) &
+%       Sem DL: reflexões são lineares e concentradas no domínio $f$-$k$; as difrações se espalham. \\
+%     Bauer et al. (2025) \newline \textit{Geophysics} &
+%       CNN (DiffractioNet) &
+%       \textit{Patches} sintéticos somados a rótulos de campo da subtração coerente (CWS); vale para sísmica e GPR. \\
+%     \midrule
+%     Zhang et al. (2024) \newline \textit{IEEE TGRS} &
+%       Difusão condicional (c-DDPM) &
+%       Modelo generativo: gera a difração condicionado ao dado completo. Base deste projeto. \\
+%     \bottomrule
+%   \end{tabular}
+% \end{frame}
 
 % ------------------------------------------------------------
 \subsection{Trabalho de referência}
@@ -320,38 +320,38 @@
   {U-Net com blocos ResNet, autoatenção (MidAtten) e \textit{embedding} do passo $t$}
   {Zhang et al. (2024), Fig. 3}
 
-\begin{frame}{Arquitetura: blocos}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item \textbf{Time Embedding}: $t$ (escalar) $\to$ vetor senoidal $\to$ MLP. Entra em todo módulo residual e informa à rede o nível de ruído de $\mathbf{x}_t$.
-        \item \textbf{Group Norm} (GN): normaliza cada amostra em 32 grupos de canais, sem depender do lote.
-        \item \textbf{ResNet block}: 2 (\textit{encoder}) ou 3 (\textit{decoder}) módulos residuais, (GN $\to$ SiLU $\to$ Conv $3\times3$)\,$\times 2$ com $+\,t$ e atalho, seguidos de reamostragem por 2. Extrai as feições.
-        \item \textbf{MidAtten}: ResNet $\to$ autoatenção (4 cabeças) $\to$ ResNet, no fundo do U. Cada uma das $8\times8$ posições olha todas as outras: relaciona partes distantes de uma hipérbole.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \footnotesize
-      \centering
-      \begin{tabular}{@{}lll@{}}
-        \toprule
-        Etapa & Saída ($C \times H \times W$) & Parâm. \\
-        \midrule
-        Entrada $[\mathbf{y}\,;\mathbf{x}_t]$ & $2 \times 128 \times 128$ & -- \\
-        Conv $3\times3$ & $64 \times 128 \times 128$ & 1,2 mil \\
-        Time Embedding & $t$: $1 \to 64 \to 256$ & 82 mil \\
-        \textit{Encoder} (5 blocos) & até $256 \times 8 \times 8$ & 2,28 mi \\
-        MidAtten & $256 \times 8 \times 8$ & 2,63 mi \\
-        \textit{Decoder} (5 blocos) & até $64 \times 128 \times 128$ & 4,85 mi \\
-        Output block & $1 \times 128 \times 128$ ($\bm{\epsilon}_\theta$) & 705 \\
-        \midrule
-        Total & & 9,85 mi \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
-\end{frame}
+% \begin{frame}{Arquitetura: blocos}
+%   \begin{columns}[T]
+%     \begin{column}{0.47\textwidth}
+%       \footnotesize
+%       \begin{itemize}
+%         \item \textbf{Time Embedding}: $t$ (escalar) $\to$ vetor senoidal $\to$ MLP. Entra em todo módulo residual e informa à rede o nível de ruído de $\mathbf{x}_t$.
+%         \item \textbf{Group Norm} (GN): normaliza cada amostra em 32 grupos de canais, sem depender do lote.
+%         \item \textbf{ResNet block}: 2 (\textit{encoder}) ou 3 (\textit{decoder}) módulos residuais, (GN $\to$ SiLU $\to$ Conv $3\times3$)\,$\times 2$ com $+\,t$ e atalho, seguidos de reamostragem por 2. Extrai as feições.
+%         \item \textbf{MidAtten}: ResNet $\to$ autoatenção (4 cabeças) $\to$ ResNet, no fundo do U. Cada uma das $8\times8$ posições olha todas as outras: relaciona partes distantes de uma hipérbole.
+%       \end{itemize}
+%     \end{column}
+%     \begin{column}{0.5\textwidth}
+%       \footnotesize
+%       \centering
+%       \begin{tabular}{@{}lll@{}}
+%         \toprule
+%         Etapa & Saída ($C \times H \times W$) & Parâm. \\
+%         \midrule
+%         Entrada $[\mathbf{y}\,;\mathbf{x}_t]$ & $2 \times 128 \times 128$ & -- \\
+%         Conv $3\times3$ & $64 \times 128 \times 128$ & 1,2 mil \\
+%         Time Embedding & $t$: $1 \to 64 \to 256$ & 82 mil \\
+%         \textit{Encoder} (5 blocos) & até $256 \times 8 \times 8$ & 2,28 mi \\
+%         MidAtten & $256 \times 8 \times 8$ & 2,63 mi \\
+%         \textit{Decoder} (5 blocos) & até $64 \times 128 \times 128$ & 4,85 mi \\
+%         Output block & $1 \times 128 \times 128$ ($\bm{\epsilon}_\theta$) & 705 \\
+%         \midrule
+%         Total & & 9,85 mi \\
+%         \bottomrule
+%       \end{tabular}
+%     \end{column}
+%   \end{columns}
+% \end{frame}
 
 % ============================================================
 \section{Objetivo}
