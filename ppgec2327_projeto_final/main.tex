@@ -215,21 +215,20 @@
 
 \begin{frame}{Destaque: Zhang, Li \& Huang (2024)}
   \begin{itemize}
-    \item Separação de difrações no domínio de afastamento comum (\textit{common offset}) com um c-DDPM (\textit{conditional Denoising Diffusion Probabilistic Model}, modelo probabilístico de difusão com remoção de ruído condicional).
+    \item Separação de difrações em afastamento comum (\textit{common offset}) com um c-DDPM (\textit{conditional Denoising Diffusion Probabilistic Model}).
     % \item Treino 100\% sintético: modelagem convolucional + \textit{segmenting scenario}.
     % \item Comparado com PWD (\textit{Plane Wave Destruction}, método clássico) e U-Net (mesma arquitetura).
     % \item Testes: modelo de três camadas, Pluto e dado real Viking Graben.
   \end{itemize}
-  \vspace{4pt}
   \centering
-  \resizebox{0.92\textwidth}{!}{%
+  \resizebox{0.95\textwidth}{!}{%
   \begin{tikzpicture}[
       img/.style={inner sep=0pt, anchor=south west},
       corte/.style={draw=laranja, line width=0.8pt, dashed},
       rot/.style={font=\scriptsize, align=center},
       etapa/.style={font=\small\bfseries, text=azul}]
-    % ---------- Treino ----------
     \node[etapa, anchor=west] at (0,1.95) {Treino (dado sintético)};
+    % ---------- Dados e recorte ----------
     \node[img] (sy) at (0,0) {\includegraphics[width=1.5cm,height=1.5cm]{pipeline_sint_y.png}};
     \node[img] (sx) at (1.7,0) {\includegraphics[width=1.5cm,height=1.5cm]{pipeline_sint_x0.png}};
     \draw[corte] (0.234,0.375) rectangle (0.984,1.125);
@@ -239,28 +238,67 @@
     \draw[seta] (3.35,0.75) -- node[rot, above] {recorte} (4.15,0.75);
     \node[img] (py) at (4.3,0.3) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_sint_y_patch.png}};
     \node[img] (px) at (5.3,0.3) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_sint_x0_patch.png}};
-    \node[rot, below=1pt of py.south east, xshift=0.05cm] {par $(\mathbf{y},\mathbf{x}_0)$,\\ $128\times128$};
+    \node[rot, anchor=west] at (6.35,0.75) {par $(\mathbf{y},\mathbf{x}_0)$,\\ $128\times128$};
+    % ---------- Processo de difusão (Fig. 2 do artigo) ----------
+    \draw[seta] (5.25,0.15) -- (5.25,-0.75);
+    \node[img, draw=gray!60] (f2) at (0,-4.3) {\includegraphics[width=7.2cm]{cddpm_fig02.png}};
+    \node[rot, font=\tiny, text=gray, anchor=north east] at (f2.south east) {Fonte: Zhang et al. (2024), Fig. 2};
     % ---------- c-DDPM ----------
-    \node[destaque] (net) at (8.0,-0.6) {c-DDPM\\ $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$};
-    \draw[seta] (6.35,0.75) -| node[rot, above, pos=0.25] {treina} (net.north);
-    % ---------- Inferência ----------
-    \node[etapa, anchor=west] at (0,-1.05) {Inferência (dado real)};
-    \node[img] (ry) at (0,-3.0) {\includegraphics[width=3.0cm,height=1.5cm]{pipeline_real_y.png}};
+    \draw[seta] (7.3,-2.55) -- node[rot, above] {treina} (8.0,-2.55);
+    \node[destaque, anchor=west] (net) at (8.1,-2.55) {c-DDPM\\ $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$};
+    % ---------- Algoritmo de treino ----------
+    \node[anchor=north west, align=left, text width=7.0cm, font=\normalsize, inner sep=0pt] at (11.4,2.1) {%
+      \textbf{A cada \textit{batch}:}\\[3pt]
+      1. Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$\\[3pt]
+      2. Processo direto $q$:\\
+      \hspace*{8pt}$\mathbf{x}_t=\sqrt{\bar\alpha_t}\,\mathbf{x}_0+\sqrt{1-\bar\alpha_t}\,\bm{\epsilon}$,\\[2pt]
+      \hspace*{8pt}$\bar\alpha_t=\prod_{s=1}^{t}(1-\beta_s)$ ($\beta_s$: variância do ruído)\\[3pt]
+      3. Rede prevê o ruído, guiada por $\mathbf{y}$:\\
+      \hspace*{8pt}$\hat{\bm{\epsilon}}=\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$\\[3pt]
+      4. Minimiza a perda (MAE): $L=\lvert\bm{\epsilon}-\hat{\bm{\epsilon}}\rvert$};
+  \end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{Destaque: Zhang, Li \& Huang (2024)}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+      img/.style={inner sep=0pt, anchor=south west},
+      corte/.style={draw=laranja, line width=0.8pt, dashed},
+      rot/.style={font=\scriptsize, align=center},
+      etapa/.style={font=\small\bfseries, text=azul}]
+    \node[etapa, anchor=west] at (0,2.3) {Inferência (dado real)};
+    % ---------- Entrada ----------
+    \node[img] (ry) at (0,0) {\includegraphics[width=3.0cm,height=1.5cm]{pipeline_real_y.png}};
     \foreach \c in {180,212,244}
-      \draw[corte] ({\c/512*3.0},-2.625) rectangle ({(\c+128)/512*3.0},-1.875);
-    \node[rot, below=1pt of ry] {$\mathbf{y}$ recortado em \textit{patches} sobrepostos};
-    \draw[seta] (3.35,-2.25) -- (4.15,-2.25);
+      \draw[corte] ({\c/512*3.0},0.375) rectangle ({(\c+128)/512*3.0},1.125);
+    \node[rot, below=1pt of ry] {$\mathbf{y}$ recortado em \textit{patches}\\ sobrepostos (passo 32)};
+    \draw[seta] (3.2,0.75) -- (3.9,0.75);
     \foreach \k/\d in {0/0.0,1/0.15,2/0.3}
-      \node[img, draw=gray] at ({4.3+\d},{-2.85+\d}) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_real_y_p\k.png}};
-    \node[rot] at (4.9,-3.25) {\textit{patches} $\mathbf{y}_i$};
-    \draw[seta] (5.65,-2.25) -| node[rot, below, pos=0.25] {amostra} (net.south);
-    \draw[seta] (net.east) -| (10.0,-1.75);
+      \node[img, draw=gray] at ({4.05+\d},{0.15+\d}) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_real_y_p\k.png}};
+    \node[rot] at (4.65,-0.25) {\textit{patches} $\mathbf{y}_i$};
+    % ---------- c-DDPM ----------
+    \draw[seta] (5.4,0.75) -- (6.1,0.75);
+    \node[destaque, anchor=west] (net) at (6.2,0.75) {c-DDPM\\ $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y}_i,t)$};
+    \draw[seta] (net.south) -- node[rot, right] {amostra\\ ($\mathbf{x}_T\to\mathbf{x}_0$)} ++(0,-1.25);
+    % ---------- Saída ----------
     \foreach \k/\d in {0/0.0,1/0.15,2/0.3}
-      \node[img, draw=gray] at ({9.55+\d},{-2.85+\d}) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_real_x0_p\k.png}};
-    \node[rot] at (10.15,-3.25) {$\hat{\mathbf{x}}_{0,i}$};
-    \draw[seta] (10.9,-2.25) -- (11.7,-2.25);
-    \node[img] (rx) at (11.85,-3.0) {\includegraphics[width=3.0cm,height=1.5cm]{pipeline_real_x0.png}};
+      \node[img, draw=gray] at ({7.0+\d},{-2.85+\d}) {\includegraphics[width=0.9cm,height=0.9cm]{pipeline_real_x0_p\k.png}};
+    \node[rot] at (7.6,-3.25) {$\hat{\mathbf{x}}_{0,i}$};
+    \draw[seta] (6.85,-2.25) -- node[rot, above] {média} (3.2,-2.25);
+    \node[img] (rx) at (0,-3.0) {\includegraphics[width=3.0cm,height=1.5cm]{pipeline_real_x0.png}};
     \node[rot, below=1pt of rx] {difrações $\hat{\mathbf{x}}_0$ da seção};
+    % ---------- Algoritmo de amostragem ----------
+    \node[anchor=north west, align=left, text width=6.2cm, font=\footnotesize, inner sep=0pt] at (9.9,2.45) {%
+      \textbf{Para cada \textit{patch} $\mathbf{y}_i$:}\\[3pt]
+      1. Parte do ruído puro: $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$\\[3pt]
+      2. Para $t=T,\dots,1$:\\
+      \hspace*{8pt}Rede prevê o ruído: $\hat{\bm{\epsilon}}=\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y}_i,t)$\\[2pt]
+      \hspace*{8pt}Passo reverso $p_\theta$:\\
+      \hspace*{8pt}$\mathbf{x}_{t-1}=\dfrac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t-\dfrac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\hat{\bm{\epsilon}}\Big)+\sigma_t\mathbf{z}$\\[2pt]
+      \hspace*{8pt}$\alpha_t=1-\beta_t$; $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ se $t>1$, senão $\mathbf{z}=\mathbf{0}$\\[3pt]
+      3. Difrações do \textit{patch}: $\hat{\mathbf{x}}_{0,i}=\mathbf{x}_0$\\[3pt]
+      \textbf{Depois:} Recombina os $\hat{\mathbf{x}}_{0,i}$ pela média nas regiões sobrepostas};
   \end{tikzpicture}}
   % \vspace{8pt}
   % \begin{block}{Argumento central}
