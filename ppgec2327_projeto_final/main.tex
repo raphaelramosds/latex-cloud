@@ -137,7 +137,7 @@
     \item São fracas e se sobrepõem às reflexões, que as mascaram.
   \end{itemize}
   \vspace{8pt}
-  \begin{block}{Problema: separação de difrações}
+  \begin{alertblock}{Problema: separação de difrações}
     \vspace{4pt}
     \centering
     $\mathbf{y} = \mathbf{x}_0 + \mathbf{r}$\\[10pt]
@@ -150,7 +150,7 @@
     $\mathbf{r}$: seção só com as reflexões (e o ruído)\\[10pt]
     Recuperar $\mathbf{x}_0$ a partir de $\mathbf{y}$, para depois migrá-lo e obter a imagem de difração.
     \vspace{4pt}
-  \end{block}
+  \end{alertblock}
 \end{frame}
 
 \figslide{Difrações sísmicas: dado completo}{sheng_fig05_dado.png}
@@ -163,33 +163,20 @@
 
 % ============================================================
 \section{Definição do problema}
-\subsection{Métodos clássicos e \textit{Deep Learning}}
+\subsection{Separação com \textit{Deep Learning}}
 
-\begin{frame}{Por que \textit{Deep Learning}?}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \textbf{Métodos clássicos}
-      \begin{itemize}
-        \item Exploram a diferença de forma: a reflexão é localmente plana e a difração é uma hipérbole.
-        \item Exemplos: PWD, domínio de mergulho, transformada Radon e decomposição em modos ($f$-$k$).
-        \item Deixam artefatos, como restos de reflexões, na seção de difrações separadas.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{Redes neurais}
-      \begin{itemize}
-        \item Depois de treinada, a rede separa as difrações sem parâmetros a ajustar.
-        \item Rótulos sintéticos são baratos: a modelagem convolucional gera o par exato (dado completo, difrações).
-      \end{itemize}
-      \vspace{4pt}
-      \begin{alertblock}{Desafio}
-        \vspace{2pt}
-        \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt plus 1fil}
-        Generalizar do dado sintético para o dado real, que tem distribuição diferente.
-        \vspace{2pt}
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+\begin{frame}{Separação de difrações com \textit{Deep Learning}}
+  \begin{itemize}
+    \item Depois de treinada, a rede separa as difrações sem parâmetros a ajustar.
+    \item Rótulos sintéticos são baratos: a modelagem convolucional gera o par exato (dado completo, difrações).
+  \end{itemize}
+  \vspace{8pt}
+  \begin{alertblock}{Desafio}
+    \vspace{2pt}
+    \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt plus 1fil}
+    Generalizar do dado sintético para o dado real, que tem distribuição diferente.
+    \vspace{2pt}
+  \end{alertblock}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -230,7 +217,7 @@
   \begin{itemize}
     \item Separação de difrações no domínio de afastamento comum (\textit{common offset}) com um c-DDPM (\textit{conditional Denoising Diffusion Probabilistic Model}, modelo probabilístico de difusão com remoção de ruído condicional).
     \item Treino 100\% sintético: modelagem convolucional + \textit{segmenting scenario}.
-    \item Comparado com PWD e U-Net (mesma arquitetura).
+    \item Comparado com PWD (\textit{Plane Wave Destruction}, método clássico) e U-Net (mesma arquitetura).
     \item Testes: modelo de três camadas, Pluto e dado real Viking Graben.
   \end{itemize}
   \vspace{8pt}
