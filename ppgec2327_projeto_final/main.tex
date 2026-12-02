@@ -27,11 +27,16 @@
 \definecolor{verdeclaro}{HTML}{E8F3EA}
 \definecolor{laranja}{HTML}{C0561B}
 \definecolor{laranjaclaro}{HTML}{FBEDE4}
-\setbeamercolor{block title}{bg=verde,fg=white}
-\setbeamercolor{block body}{bg=verdeclaro,fg=black}
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{azulclaro}{HTML}{E6EEF7}
+\setbeamercolor{block title}{bg=azul,fg=white}
+\setbeamercolor{block body}{bg=azulclaro,fg=black}
 \setbeamercolor{block title alerted}{bg=laranja,fg=white}
 \setbeamercolor{block body alerted}{bg=laranjaclaro,fg=black}
 \setbeamercolor{alerted text}{fg=laranja}
+
+% Fonte das legendas de figuras (menor que a do texto)
+\newcommand{\legenda}{\footnotesize}
 
 \newcommand{\fonte}[1]{\par\vspace{2pt}{\scriptsize Fonte: #1}}
 
@@ -47,9 +52,9 @@
     \setlength{\figw}{\wd\figbox}%
     \begin{columns}[c,onlytextwidth]
       \begin{column}{\dimexpr\textwidth-\figw-0.03\textwidth\relax}
-        \raggedright\small
+        \raggedright\legenda
         #3.\\[8pt]
-        {\footnotesize Fonte: #4.}
+        Fonte: #4.
       \end{column}
       \begin{column}{\figw}
         \usebox{\figbox}
@@ -63,7 +68,7 @@
   \begin{frame}{#1}
     \centering
     \includegraphics[width=0.95\textwidth,height=0.71\textheight,keepaspectratio]{#2}\\[6pt]
-    {\small #3. {\footnotesize Fonte: #4.}}
+    {\legenda #3. \mbox{Fonte: #4.}}
   \end{frame}}
 
 % Resultado em dois slides: seção completa e difrações separadas pelo c-DDPM.
@@ -90,13 +95,13 @@
     \centering
     \begin{minipage}[t]{0.48\textwidth}\centering
       \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{patch_#2_completo.png}\\[2pt]
-      {\small Dado completo}
+      {\legenda Dado completo}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.48\textwidth}\centering
       \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{patch_#2_difracoes.png}\\[2pt]
-      {\small Difrações separadas pelo c-DDPM}
+      {\legenda Difrações separadas pelo c-DDPM}
     \end{minipage}\\[6pt]
-    {\footnotesize #3. Fonte: \texttt{diffsep}, gerado com \texttt{supsimage} (Seismic Unix).}
+    {\legenda #3. Fonte: \texttt{diffsep}, gerado com \texttt{supsimage} (Seismic Unix).}
   \end{frame}}
 
 % ---------- Estilo do fluxograma ----------
@@ -104,7 +109,7 @@
   bloco/.style={draw=black, line width=1pt, rounded corners=3pt,
                 minimum width=2.25cm, minimum height=1.0cm,
                 align=center, font=\small\bfseries, fill=white},
-  destaque/.style={bloco, fill=verdeclaro, draw=verde},
+  destaque/.style={bloco, fill=azulclaro, draw=azul},
   seta/.style={-{Stealth[length=7pt]}, line width=2pt, draw=gray!70!black}
 }
 
@@ -462,7 +467,7 @@
     \begin{column}{0.48\textwidth}
       \centering
       \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{diffsep_difracoes_suximage.png}\\[2pt]
-      {\scriptsize Seção sintética só com difrações. Fonte: \texttt{diffsep}, gerado com \texttt{supsimage} (Seismic Unix).}
+      {\legenda Seção sintética só com difrações. Fonte: \texttt{diffsep}, gerado com \texttt{supsimage} (Seismic Unix).}
     \end{column}
   \end{columns}
 \end{frame}
