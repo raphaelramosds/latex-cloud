@@ -245,7 +245,7 @@
     \draw[seta] (net) -- (pat);
     \draw[seta] (pat) -- (out);
     \node[below=2pt of net, font=\scriptsize] {Treino};
-    \node[below=2pt of pat, font=\scriptsize] {Amostragem + média};
+    \node[below=2pt of pat, font=\scriptsize] {Amostragem};
   \end{tikzpicture}
 
   \vspace{14pt}
@@ -260,56 +260,55 @@
 % ------------------------------------------------------------
 \subsection{Modelo de difusão}
 
-\figslidelinhas{Modelo de difusão: processos direto e reverso}{cddpm_fig02.png}
-  {Processo direto $q$ (adiciona ruído) e reverso $p_\theta$ (remove ruído, guiado por $\mathbf{y}$)}
-  {Zhang et al. (2024), Fig. 2}
-
-\begin{frame}{Modelo de difusão: equações}
+\begin{frame}{Modelo de difusão}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
+      \small
       Direto ($q$, fixo): adiciona ruído gaussiano
       \[
         \mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\bm{\epsilon},
         \quad \bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})
       \]
-      {\small $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, agenda de ruído cosseno}
+      {\footnotesize $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, agenda de ruído cosseno}
     \end{column}
     \begin{column}{0.48\textwidth}
+      \small
       Reverso ($p_\theta$, aprendido): remove ruído guiado por $\mathbf{y}$
       \[
         \mathbf{x}_{t-1} = \frac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t - \frac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)\Big) + \sigma_t\mathbf{z}
       \]
     \end{column}
   \end{columns}
+  \vspace{6pt}
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.42\textheight,keepaspectratio]{cddpm_fig02.png}\\[2pt]
+  {\legenda Processo direto $q$ (adiciona ruído) e reverso $p_\theta$ (remove ruído, guiado por $\mathbf{y}$).\\ Fonte: Zhang et al. (2024), Fig. 2.}
 \end{frame}
 
 % ------------------------------------------------------------
 \begin{frame}{Treino e amostragem}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \textbf{Treino} (Algoritmo 1)
+      \textbf{Treino}
       \begin{enumerate}
         \item Sorteia um par $(\mathbf{x}_0,\mathbf{y})$ do dataset.
-        \item Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
-        \item Monta $\mathbf{x}_t$ pelo processo direto.
-        \item Minimiza o MAE entre o ruído real e o previsto:
+        \item Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e o ruído $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
+        \item Processo direto: mistura $\mathbf{x}_0$ e $\bm{\epsilon}$ em $\mathbf{x}_t$.
+        \item A rede recebe $(\mathbf{x}_t,\mathbf{y},t)$ e \textbf{prevê} o ruído $\bm{\epsilon}$ que foi misturado: $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
+        \item Minimiza o MAE entre o ruído sorteado e o previsto:
       \end{enumerate}
       \[
-        L = \frac{1}{n}\sum_{i=1}^{n}\big|\epsilon_i - \epsilon_{\theta,i}(\mathbf{x}_t,\mathbf{y},t)\big|
+        L = \frac{1}{n}\sum_{i=1}^{n}\Big|\underbrace{\epsilon_i}_{\text{sorteado}} - \underbrace{\epsilon_{\theta,i}(\mathbf{x}_t,\mathbf{y},t)}_{\text{previsto pela rede}}\Big|
       \]
+      {\footnotesize $i$ percorre os $n$ pixels do \textit{patch}.}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{Amostragem} (Algoritmo 2)
+      \textbf{Amostragem}
       \begin{enumerate}
         \item Parte de ruído puro $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$.
         \item Para $t=T,\dots,1$: aplica o passo reverso com $\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$.
         \item Devolve $\hat{\mathbf{x}}_0$: as difrações de $\mathbf{y}$.
       \end{enumerate}
-      \vspace{4pt}
-      \begin{alertblock}{Custo}
-        \small
-        São $T=1000$ passagens pela rede por \textit{patch}: a inferência é muito mais lenta que a de uma U-Net.
-      \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
@@ -320,6 +319,39 @@
 \figslidelinhas{Arquitetura: U-Net condicional}{cddpm_fig03.png}
   {U-Net com blocos ResNet, autoatenção (MidAtten) e \textit{embedding} do passo $t$}
   {Zhang et al. (2024), Fig. 3}
+
+\begin{frame}{Arquitetura: blocos}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Time Embedding}: $t$ (escalar) $\to$ vetor senoidal $\to$ MLP. Entra em todo módulo residual e informa à rede o nível de ruído de $\mathbf{x}_t$.
+        \item \textbf{Group Norm} (GN): normaliza cada amostra em 32 grupos de canais, sem depender do lote.
+        \item \textbf{ResNet block}: 2 (\textit{encoder}) ou 3 (\textit{decoder}) módulos residuais, (GN $\to$ SiLU $\to$ Conv $3\times3$)\,$\times 2$ com $+\,t$ e atalho, seguidos de reamostragem por 2. Extrai as feições.
+        \item \textbf{MidAtten}: ResNet $\to$ autoatenção (4 cabeças) $\to$ ResNet, no fundo do U. Cada uma das $8\times8$ posições olha todas as outras: relaciona partes distantes de uma hipérbole.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \centering
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        Etapa & Saída ($C \times H \times W$) & Parâm. \\
+        \midrule
+        Entrada $[\mathbf{y}\,;\mathbf{x}_t]$ & $2 \times 128 \times 128$ & -- \\
+        Conv $3\times3$ & $64 \times 128 \times 128$ & 1,2 mil \\
+        Time Embedding & $t$: $1 \to 64 \to 256$ & 82 mil \\
+        \textit{Encoder} (5 blocos) & até $256 \times 8 \times 8$ & 2,28 mi \\
+        MidAtten & $256 \times 8 \times 8$ & 2,63 mi \\
+        \textit{Decoder} (5 blocos) & até $64 \times 128 \times 128$ & 4,85 mi \\
+        Output block & $1 \times 128 \times 128$ ($\bm{\epsilon}_\theta$) & 705 \\
+        \midrule
+        Total & & 9,85 mi \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
 
 % ============================================================
 \section{Objetivo}
