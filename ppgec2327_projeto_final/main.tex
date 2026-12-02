@@ -83,6 +83,22 @@
       {Difrações separadas pelo c-DDPM}{\texttt{diffsep}, gerado com \texttt{supsimage} (Seismic Unix)}}
     {\slidepreencher{#1: difrações separadas}}}
 
+% Patch em um slide: dado completo (esq.) e difrações separadas (dir.), mesma janela.
+% \patchslide{título}{prefixo em figs/patch_<prefixo>_*.png}{descrição da janela}
+\newcommand{\patchslide}[3]{%
+  \begin{frame}{#1}
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}\centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{patch_#2_completo.png}\\[2pt]
+      {\small Dado completo}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}\centering
+      \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{patch_#2_difracoes.png}\\[2pt]
+      {\small Difrações separadas pelo c-DDPM}
+    \end{minipage}\\[6pt]
+    {\footnotesize #3. Fonte: \texttt{diffsep}, gerado com \texttt{supsimage} (Seismic Unix).}
+  \end{frame}}
+
 % ---------- Estilo do fluxograma ----------
 \tikzset{
   bloco/.style={draw=black, line width=1pt, rounded corners=3pt,
@@ -591,10 +607,12 @@
 \resultado{\texttt{dadoBP-o100}}{dadoBP_offset_100_ganho_fil_taper}
 
 \subsection{Pluto}
-\resultado{Pluto}{P15shots150f_endon_0ph_completo_offset_900}
+\patchslide{Pluto: \textit{patch} 1}{pluto1}{Traços 500--900, 2,4--4,4\,s: topo do sal}
+\patchslide{Pluto: \textit{patch} 2}{pluto2}{Traços 900--1300, 0,7--2,3\,s: fundo do mar e sedimentos rasos}
 
 \subsection{Viking Graben}
-\resultado{Viking Graben}{Mobil_Avo_Viking_Graben_Line12_prestack_offset_-262}
+\patchslide{Viking Graben: \textit{patch} 1}{viking1}{Traços 550--850, 1,6--2,8\,s}
+\patchslide{Viking Graben: \textit{patch} 2}{viking2}{Traços 1--300, 0,5--1,7\,s: porção rasa}
 
 % ============================================================
 \section{Conclusões}
