@@ -618,23 +618,18 @@
 \section{Conclusões}
 
 \begin{frame}{Conclusões}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      Considerações finais
-      \begin{itemize}
-        \item O c-DDPM de Zhang et al. (2024) foi reproduzido no \texttt{diffsep}: arquitetura, processo de difusão e gerador de dados sintéticos.
-        \item As melhorias se concentram nos dados de treino: difrações com significado físico, normalização, variação de $\Delta x$ e cortes verticais; no treino, a EMA dos pesos.
-        \item O modelo é treinado só com dados sintéticos e aplicado a dados reais sem ajuste de parâmetros.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      Trabalhos futuros
-      \begin{itemize}
-        \item Gerar rótulos de difrações em dados sísmicos reais com filtros no domínio da frequência.
-        \item \textit{Data augmentation} com \textit{patches} de difrações presentes em dados sísmicos reais.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \small
+  \textbf{Considerações}
+  \begin{itemize}
+    \item O c-DDPM reproduzido, com melhorias na geração do \textit{dataset} e no treinamento, recuperou as difrações sem ajuste, mesmo elas sendo pouco visíveis no dado.
+    \item A principal limitação é o vazamento das reflexões fortes e curvadas para a saída.
+  \end{itemize}
+  \textbf{Trabalhos futuros}
+  \begin{itemize}
+    \item Rótulos de difrações em dados reais com filtros no domínio da frequência, para ter métricas quantitativas.
+    \item \textit{Data augmentation} com \textit{patches} de difrações presentes em dados sísmicos reais.
+    \item Amostragem com menos passos para reduzir o custo de amostragem.
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
