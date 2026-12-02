@@ -250,9 +250,10 @@
     \node[anchor=north west, align=left, text width=7.0cm, font=\normalsize, inner sep=0pt] at (11.4,2.1) {%
       \textbf{A cada \textit{batch}:}\\[3pt]
       1. Sorteia $t\sim\mathcal{U}\{1,\dots,T\}$ e $\bm{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$\\[3pt]
-      2. Processo direto $q$:\\
+      2. Processo direto $q$, com variância\\
+      \hspace*{8pt}do ruído $\beta_s$:\\
       \hspace*{8pt}$\mathbf{x}_t=\sqrt{\bar\alpha_t}\,\mathbf{x}_0+\sqrt{1-\bar\alpha_t}\,\bm{\epsilon}$,\\[2pt]
-      \hspace*{8pt}$\bar\alpha_t=\prod_{s=1}^{t}(1-\beta_s)$ ($\beta_s$: variância do ruído)\\[3pt]
+      \hspace*{8pt}$\bar\alpha_t=\prod_{s=1}^{t}(1-\beta_s)$\\[3pt]
       3. Rede prevê o ruído, guiada por $\mathbf{y}$:\\
       \hspace*{8pt}$\hat{\bm{\epsilon}}=\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y},t)$\\[3pt]
       4. Minimiza a perda (MAE): $L=\lvert\bm{\epsilon}-\hat{\bm{\epsilon}}\rvert$};
@@ -292,13 +293,14 @@
     \node[anchor=north west, align=left, text width=6.2cm, font=\footnotesize, inner sep=0pt] at (9.9,2.45) {%
       \textbf{Para cada \textit{patch} $\mathbf{y}_i$:}\\[3pt]
       1. Parte do ruído puro: $\mathbf{x}_T\sim\mathcal{N}(\mathbf{0},\mathbf{I})$\\[3pt]
-      2. Para $t=T,\dots,1$:\\
-      \hspace*{8pt}Rede prevê o ruído: $\hat{\bm{\epsilon}}=\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y}_i,t)$\\[2pt]
-      \hspace*{8pt}Passo reverso $p_\theta$:\\
+      \parbox[t]{\linewidth}{\raggedright\hangindent=8pt\hangafter=1 2. Para $t=T,\dots,1$, a rede prevê o ruído \mbox{$\hat{\bm{\epsilon}}=\bm{\epsilon}_\theta(\mathbf{x}_t,\mathbf{y}_i,t)$} e aplica-se o passo reverso $p_\theta$:}\\[2pt]
       \hspace*{8pt}$\mathbf{x}_{t-1}=\dfrac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t-\dfrac{1-\alpha_t}{\sqrt{1-\bar\alpha_t}}\,\hat{\bm{\epsilon}}\Big)+\sigma_t\mathbf{z}$\\[2pt]
       \hspace*{8pt}$\alpha_t=1-\beta_t$; $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ se $t>1$, senão $\mathbf{z}=\mathbf{0}$\\[3pt]
       3. Difrações do \textit{patch}: $\hat{\mathbf{x}}_{0,i}=\mathbf{x}_0$\\[3pt]
-      \textbf{Depois:} Recombina os $\hat{\mathbf{x}}_{0,i}$ pela média nas regiões sobrepostas};
+      \textbf{Depois:}\\[3pt]
+      1. Recombina os $\hat{\mathbf{x}}_{0,i}$ pela média\\
+      \hspace*{8pt}nas regiões sobrepostas\\[3pt]
+      2. Entrega a seção completa $\hat{\mathbf{x}}_0$};
   \end{tikzpicture}}
   % \vspace{8pt}
   % \begin{block}{Argumento central}
