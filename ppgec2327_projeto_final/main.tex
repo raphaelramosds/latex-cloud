@@ -475,13 +475,6 @@
         v(t_0) = v_{\mathrm{topo}} + (v_{\mathrm{base}} - v_{\mathrm{topo}})\,\frac{t_0}{n_s - 1}
       \]
       {\footnotesize $v_{\mathrm{topo}} \le v_{\mathrm{base}}$ sorteadas em $[1500, 5000]$ m/s}
-      \vspace{6pt}
-      \begin{block}{Consequência}
-        \vspace{2pt}
-        \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt}
-        Como na Terra, difrações mais atrasadas no tempo são mais abertas.
-        \vspace{2pt}
-      \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
       \centering
@@ -493,103 +486,85 @@
 
 % ------------------------------------------------------------
 \begin{frame}{Melhoria 2: normalização da seção de entrada}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{itemize}
-        \item O sintético tem desvio padrão $\sim 0{,}3$; um dado real pode ter $\sim 10^{3}$.
-        \item Sem normalização, o dado real fica fora da faixa do treino.
-      \end{itemize}
-      \vspace{4pt}
-      Fator por \textit{patch} (só do dado completo):
-      \[
-        s = \operatorname{std}(\mathbf{y}), \qquad
-        \tilde{\mathbf{y}} = \mathbf{y}/s, \qquad
-        \tilde{\mathbf{x}}_0 = \mathbf{x}_0/s
-      \]
-      Na inferência: $\hat{\mathbf{x}}_0 = s \cdot \text{c-DDPM}(\tilde{\mathbf{y}})$.
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Por que o mesmo $s$ para $\mathbf{y}$ e $\mathbf{x}_0$?}
-        Preserva a razão difração / dado completo, que é a informação que a rede precisa aprender.
-      \end{block}
-      \vspace{4pt}
-      \begin{block}{Resultado}
-        A rede passa a independer da escala absoluta do dado: a mesma rede serve para dados de aquisições diferentes.
-      \end{block}
-    \end{column}
-  \end{columns}
+  \begin{itemize}
+    \item O sintético tem desvio padrão $\sim 0{,}3$; um dado real pode ter $\sim 10^{3}$.
+    \item Sem normalização, o dado real fica fora da faixa do treino.
+  \end{itemize}
+  \vspace{4pt}
+  Fator por \textit{patch} (só do dado completo):
+  \[
+    s = \operatorname{std}(\mathbf{y}), \qquad
+    \tilde{\mathbf{y}} = \mathbf{y}/s, \qquad
+    \tilde{\mathbf{x}}_0 = \mathbf{x}_0/s
+  \]
+  Na inferência: $\hat{\mathbf{x}}_0 = s \cdot \text{c-DDPM}(\tilde{\mathbf{y}})$.
+  \vspace{8pt}
+  \begin{block}{Resultado}
+    A rede passa a independer da escala absoluta do dado: a mesma rede serve para dados de aquisições diferentes.
+  \end{block}
 \end{frame}
 
 % ------------------------------------------------------------
 \begin{frame}{Melhoria 3: variação da distância entre traços}
-  \centering
-  \includegraphics[width=0.9\textwidth,height=0.40\textheight,keepaspectratio]{melhoria3_dx.png}\\
-  {\scriptsize Mesma difração (mesmo ápice e velocidade) amostrada com três $\Delta x$. Fonte: elaborado pelo autor.}
+  \small
+  \begin{itemize}
+    \item Em traços, a abertura da hipérbole depende de $\Delta x / v$: quanto maior $\Delta x$, mais fechada ela fica.
+    \item Com $\Delta x$ fixo, o treino vê uma faixa estreita de curvaturas; os dados de teste têm $\Delta x$ entre 20 e 53 m.
+    \item Sortear $\Delta x$ em $[10, 60]$ m por modelo é um \textit{data augmentation}: a mesma geologia gera hipérboles com curvaturas diferentes, e a rede passa a generalizar para qualquer distância entre traços nessa faixa.
+  \end{itemize}
 
-  \vspace{4pt}
-  \raggedright
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \small
-      \begin{itemize}
-        \item Em traços, a abertura da hipérbole depende de $\Delta x / v$: quanto maior $\Delta x$, mais fechada ela fica.
-        \item Com $\Delta x$ fixo, o treino vê uma faixa estreita de curvaturas; os dados de teste têm $\Delta x$ entre 20 e 53 m.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{\textit{Data augmentation}}
-        \vspace{2pt}
-        \setlength{\leftskip}{10pt}\setlength{\rightskip}{10pt plus 1fil}
-        \small
-        Sortear $\Delta x$ em $[10, 60]$ m por modelo gera, a partir da mesma geologia, hipérboles com curvaturas diferentes: mais exemplos de treino sem custo de modelagem.
-        \vspace{2pt}
-      \end{block}
-    \end{column}
-  \end{columns}
+  \vspace{6pt}
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.37\textheight,keepaspectratio]{melhoria3_dx.png}\\
+  {\legenda Mesma difração (mesmo ápice e velocidade) amostrada com três $\Delta x$. Fonte: elaborado pelo autor.}
 \end{frame}
 
 % ------------------------------------------------------------
 \begin{frame}{Melhoria 4: cortes no artigo}
-  \centering
-  \includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{cddpm_fig08.png}\\
-  {\scriptsize (a--d) Dado completo \quad (e--h) Só difrações. Fonte: Zhang et al. (2024), Fig. 8.}
-
-  \vspace{6pt}
-  \raggedright
   \begin{itemize}
     \item Cortes \textit{diagonais}, de canto a canto da seção, separam de 1 a 4 partes de modelos diferentes.
     \item As faixas viram triângulos: refletores terminam em contatos inclinados ou quase horizontais, sem análogo geológico.
   \end{itemize}
+
+  \vspace{6pt}
+  \centering
+  \includegraphics[width=\textwidth,height=0.47\textheight,keepaspectratio]{cddpm_fig08.png}\\
+  {\legenda (a--d) Dado completo \quad (e--h) Só difrações. Fonte: Zhang et al. (2024), Fig. 8.}
 \end{frame}
 
 \begin{frame}{Melhoria 4: cortes no \texttt{diffsep}}
-  \centering
-  \includegraphics[width=\textwidth,height=0.46\textheight,keepaspectratio]{diffsep_segmenting.png}\\
-  {\scriptsize Três modelos combinados em faixas separadas por cortes verticais. Fonte: \texttt{diffsep}, notebook \texttt{dataset.ipynb}.}
-
-  \vspace{4pt}
-  \raggedright
   \begin{itemize}
     \item Cortes apenas \textit{verticais}: do topo à base, com inclinação de até $30^\circ$ em relação à vertical.
     \item Os cortes nunca se cruzam e cada faixa ocupa todo o eixo do tempo, como blocos separados por \textit{cisalhamento}: cada corte imita um plano de falha que desloca os refletores.
   \end{itemize}
+
+  \vspace{6pt}
+  \centering
+  \includegraphics[width=\textwidth,height=0.44\textheight,keepaspectratio]{diffsep_segmenting.png}\\
+  {\legenda Três modelos combinados em faixas separadas por cortes verticais. Fonte: \texttt{diffsep}, notebook \texttt{dataset.ipynb}.}
 \end{frame}
 
 
 % ------------------------------------------------------------
 \begin{frame}{Melhoria 5: média móvel exponencial (EMA) dos pesos}
+  \small
   \begin{itemize}
-    \item Com lote 4, os pesos $\theta$ oscilam bastante de um passo para o outro.
-    \item Mantém-se uma cópia suavizada dos pesos, atualizada a cada passo $n$ do otimizador:
+    \item Sendo $\theta^{(k)}$ os pesos da U-Net $\bm{\epsilon}_\theta$ após o $k$-ésimo passo do otimizador, mantém-se uma cópia suavizada:
   \end{itemize}
+  \vspace{-6pt}
   \[
-    \theta_{\mathrm{EMA}} \leftarrow d\,\theta_{\mathrm{EMA}} + (1-d)\,\theta,
+    \theta_{\mathrm{EMA}}^{(k)} = d_k\,\theta_{\mathrm{EMA}}^{(k-1)} + (1-d_k)\,\theta^{(k)},
     \qquad
-    d = \min\Big(0{,}999,\ \frac{1+n}{10+n}\Big)
+    d_k = \min\Big(0{,}999,\ \frac{k}{9+k}\Big)
   \]
+  \vspace{-6pt}
   \begin{itemize}
-    \item No início $d$ é pequeno, e a EMA não fica presa na inicialização aleatória.
+    \item $\theta_{\mathrm{EMA}}^{(0)} = \theta^{(0)}$: cópia dos pesos iniciais (aleatórios).
+    \item Com \textit{batch size} 4, cada passo vê só 4 \textit{patches}: o gradiente é ruidoso e $\theta^{(k)}$ oscila entre passos.
   \end{itemize}
+  \centering
+  \includegraphics[width=0.6\textwidth,height=0.32\textheight,keepaspectratio]{melhoria5_ema.png}\\
+  {\legenda O $\min$ aplica o \textit{warm-up}: $d_1 = 0{,}1$, e a EMA não fica presa na inicialização; $d_k$ cresce até $0{,}999$ \mbox{($k \approx 9000$, $\approx 4$ épocas)} e depois fica fixo.}
 \end{frame}
 
 % ------------------------------------------------------------
