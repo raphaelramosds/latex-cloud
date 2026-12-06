@@ -503,10 +503,6 @@
           \w[dn]{dk} = \w{k}.
         \]
       \end{block}
-      \textbf{Prova}:
-      \[
-        \w[dn]{dk} = \big(e^{2\pi i/dn}\big)^{dk} = \big(e^{2\pi i/n}\big)^{k} = \w{k}.
-      \]
       \begin{block}{Corolário 30.4}
         Para todo $n>0$ par: \quad $\w{n/2} = \omega_2 = -1$.
       \end{block}
@@ -535,11 +531,6 @@
         Se $n>0$ é par, os \textbf{quadrados} das $n$ raízes $n$-ésimas da unidade são
         as $n/2$ raízes $(n/2)$-ésimas da unidade, \textbf{cada uma duas vezes}.
       \end{block}
-      \textbf{Prova}: pelo cancelamento, $(\w{k})^2 = \w[n/2]{k}$. E
-      \[
-        (\w{k+n/2})^2 = \w{2k+n} = \w{2k}\,\w{n} = (\w{k})^2.
-      \]
-      Ou, pelo corolário: $\w{k+n/2} = -\w{k}$, logo têm o mesmo quadrado.
       \begin{alertblock}{Por que importa}
         \small Garante que os subproblemas recursivos da FFT têm \textbf{metade} do tamanho.
       \end{alertblock}
@@ -573,12 +564,6 @@
           \sum_{j=0}^{n-1} \big(\w{k}\big)^j = 0.
         \]
       \end{block}
-      \textbf{Prova} (série geométrica):
-      \[
-        \sum_{j=0}^{n-1} (\w{k})^j = \frac{(\w{k})^n - 1}{\w{k} - 1}
-        = \frac{(\w{n})^k - 1}{\w{k} - 1} = \frac{1 - 1}{\w{k} - 1} = 0.
-      \]
-      O denominador só zera se $n \mid k$, o que foi excluído.
     \end{column}
     \begin{column}{0.44\textwidth}
       \begin{exampleblock}{Exemplos ($n=4$)}
@@ -605,73 +590,181 @@
 % =====================================================================
 
 \begin{frame}{Transformada discreta de Fourier (DFT)}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \begin{block}{Definição (DFT)}
-        Dado $a = (a_0,\dots,a_{n-1})$, a DFT de $a$ é o vetor
-        $y = (y_0,\dots,y_{n-1})$ com
+  \begin{block}{Definição (DFT)}
+    \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}%
+    Dado $a = (a_0,\dots,a_{n-1})$, a DFT de $a$ é o vetor
+    $y = (y_0,\dots,y_{n-1})$ com
+    \[
+      y_k = A(\w{k}) = \sum_{j=0}^{n-1} a_j\, \w{kj}.
+    \]
+    \begin{itemize}\setlength{\itemsep}{0pt}
+      \item Notação: $y = \DFT_n(a) = V_n\,a$.
+      \item Avalia $A$ nas $n$ raízes $n$-ésimas da unidade; direto, custa $\Theta(n^2)$.
+      \item $V_n$ é a matriz de Vandermonde nas raízes, com entradas $[V_n]_{kj} = \w{kj}$:
+        {\footnotesize
         \[
-          y_k = A(\w{k}) = \sum_{j=0}^{n-1} a_j\, \w{kj}.
-        \]
-        Notação: $y = \DFT_n(a)$.
-      \end{block}
-      Ou seja: a DFT é a \textbf{avaliação} de $A$ nas $n$ raízes
-      $n$-ésimas da unidade.\\[3pt]
-      Na multiplicação, o ``$n$'' aqui é o $2n$ da seção anterior.\\[3pt]
-      Calcular direto: \alert{$\Theta(n^2)$}.
+          V_n =
+          \begin{pmatrix}
+            1 & 1 & 1 & \cdots & 1\\
+            1 & \omega_n & \w{2} & \cdots & \w{n-1}\\
+            1 & \w{2} & \w{4} & \cdots & \w{2(n-1)}\\
+            \vdots & \vdots & \vdots & \ddots & \vdots\\
+            1 & \w{n-1} & \w{2(n-1)} & \cdots & \w{(n-1)(n-1)}
+          \end{pmatrix}
+        \]}
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Exemplo: DFT na forma matricial}
+  Calcular $\DFT_4(0,1,2,3)$, com $\omega_4 = i$.
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \small
+      \textbf{1. Montar $V_4$} ($[V_4]_{kj} = \w[4]{kj}$):
+      \[
+        \underbrace{\begin{pmatrix}
+          0 & 0 & 0 & 0\\
+          0 & 1 & 2 & 3\\
+          0 & 2 & 0 & 2\\
+          0 & 3 & 2 & 1
+        \end{pmatrix}}_{kj \bmod 4}
+        \;\Rightarrow\;
+        V_4 =
+        \begin{pmatrix}
+          1 & 1 & 1 & 1\\
+          1 & i & -1 & -i\\
+          1 & -1 & 1 & -1\\
+          1 & -i & -1 & i
+        \end{pmatrix}
+      \]
+      {\small Ex.: linha $3$ tem expoentes $0,3,6,9 \equiv 0,3,2,1 \pmod 4$.}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{Exemplo: $\DFT_4(0,1,2,3)$, \; $\omega_4 = i$}
-        \begin{align*}
-          y_0 &= 0 + 1 + 2 + 3 = 6\\
-          y_1 &= 0 + 1\cdot i + 2\cdot(-1) + 3\cdot(-i)\\
-              &= -2 - 2i\\
-          y_2 &= 0 + 1\cdot(-1) + 2\cdot 1 + 3\cdot(-1) = -2\\
-          y_3 &= 0 + 1\cdot(-i) + 2\cdot(-1) + 3\cdot i\\
-              &= -2 + 2i
-        \end{align*}
-        $y = (6,\; -2-2i,\; -2,\; -2+2i)$.
+      \small
+      \textbf{2. Multiplicar} $y = V_4\,a$:
+      \[
+        \begin{pmatrix}
+          1 & 1 & 1 & 1\\
+          1 & i & -1 & -i\\
+          1 & -1 & 1 & -1\\
+          1 & -i & -1 & i
+        \end{pmatrix}
+        \begin{pmatrix}0\\1\\2\\3\end{pmatrix}
+        = \begin{pmatrix}6\\ -2-2i\\ -2\\ -2+2i\end{pmatrix}
+      \]
+      {\small Ex.: linha $1$: $0\cdot 1 + 1\cdot i + 2\cdot(-1) + 3\cdot(-i) = -2-2i$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A inversa de $V_n$ e a DFT inversa}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      Para interpolar, precisamos de $a = V_n^{-1} y$.
+      \begin{block}{Teorema 30.7}
+        Para $j,k = 0,\dots,n-1$, a entrada $(j,k)$ de $V_n^{-1}$ é
+        \[
+          \big[V_n^{-1}\big]_{jk} = \w{-kj}/n.
+        \]
+      \end{block}
+      \begin{block}{Definição (DFT inversa)}
+        $a = \DFT_n^{-1}(y) = V_n^{-1}\,y$, ou seja,
+        \[
+          a_j = \frac{1}{n}\sum_{k=0}^{n-1} y_k\,\w{-kj},
+          \quad j = 0,\dots,n-1.
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small
+      \begin{exampleblock}{Exemplo ($n=2$, $\omega_2 = -1$)}
+        \[
+          V_2 = \begin{pmatrix} 1 & 1\\ 1 & -1\end{pmatrix},\quad
+          V_2^{-1} = \frac12\begin{pmatrix} 1 & 1\\ 1 & -1\end{pmatrix}
+        \]
+        Conferindo: $V_2^{-1}V_2 = \frac12\begin{pmatrix} 2 & 0\\ 0 & 2\end{pmatrix} = I$
+      \end{exampleblock}
+      \begin{exampleblock}{Exemplo ($n=4$, $\w[4]{-1} = -i$)}
+        \[
+          V_4^{-1} = \frac14\begin{pmatrix}
+            1 & 1 & 1 & 1\\
+            1 & -i & -1 & i\\
+            1 & -1 & 1 & -1\\
+            1 & i & -1 & -i
+          \end{pmatrix}
+        \]
       \end{exampleblock}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{DFT como produto matriz--vetor}
+\begin{frame}{Teorema da convolução}
+  \begin{block}{Teorema 30.8 (convolução)}
+    Para vetores $a$ e $b$ de comprimento $n$ (potência de 2), completados com zeros até $2n$:
+    \[
+      a \otimes b = \DFT_{2n}^{-1}\big(\DFT_{2n}(a) \cdot \DFT_{2n}(b)\big),
+    \]
+    onde $\cdot$ é o produto componente a componente.
+  \end{block}
+  \vspace{4pt}
+  Usar a DFT para calcular a convolução acima custa $O(n^2)$. Por isso, fazemos o
+  mesmo fluxo com a FFT de tamanho $2n$, que será discutida a seguir:
+
+  \vspace{6pt}
+  \centering
+  \begin{tikzpicture}[node distance=0.45cm, bloco/.append style={minimum width=2.1cm}]
+    \node[bloco] (a) {$a,\ b$\\ \scriptsize (coeficientes)};
+    \node[destaque, right=of a] (f) {$\mathrm{FFT}_{2n}$\\ \scriptsize $\Theta(n\lg n)$};
+    \node[bloco, right=of f] (m) {produto\\ ponto a ponto\\ \scriptsize $\Theta(n)$};
+    \node[destaque, right=of m] (fi) {$\mathrm{FFT}_{2n}^{-1}$\\ \scriptsize $\Theta(n\lg n)$};
+    \node[bloco, right=of fi] (c) {$c = a\otimes b$};
+    \draw[seta] (a) -- (f);
+    \draw[seta] (f) -- (m);
+    \draw[seta] (m) -- (fi);
+    \draw[seta] (fi) -- (c);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Exemplo: $(1+2x)(3+x)$ com a DFT}
+  \begin{block}{DFT e DFT inversa}
+    \centering
+    DFT: $y_k = \sum\nolimits_{j=0}^{n-1} a_j\,\w{kj}$
+    \qquad\qquad
+    DFT inversa: $a_j = \tfrac{1}{n}\sum\nolimits_{k=0}^{n-1} y_k\,\w{-kj}$
+  \end{block}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.5\textwidth}
       \small
-      A DFT é $y = V_n\,a$, com $V_n$ de Vandermonde nas raízes:
-      \[
-        \begin{pmatrix} y_0\\ y_1\\ y_2\\ \vdots\\ y_{n-1}\end{pmatrix}
-        =
-        \begin{pmatrix}
-          1 & 1 & 1 & \cdots & 1\\
-          1 & \omega_n & \w{2} & \cdots & \w{n-1}\\
-          1 & \w{2} & \w{4} & \cdots & \w{2(n-1)}\\
-          \vdots & \vdots & \vdots & \ddots & \vdots\\
-          1 & \w{n-1} & \w{2(n-1)} & \cdots & \w{(n-1)(n-1)}
-        \end{pmatrix}
-        \begin{pmatrix} a_0\\ a_1\\ a_2\\ \vdots\\ a_{n-1}\end{pmatrix}
-      \]
-      Entrada $(k,j)$: $\w{kj}$. Os expoentes formam uma
-      \textbf{tabuada} de $0$ a $n-1$.
+      \textbf{1. Completar com zeros} ($2n = 4$, $\omega_4 = i$):\\
+      $a = (1,2,0,0)$, \; $b = (3,1,0,0)$
+
+      \vspace{4pt}
+      \textbf{2. Avaliar} ($y_k = A(i^k)$):
+      \begin{center}
+        \begin{tabular}{ccccc}
+          \toprule
+          $k$ & $0$ & $1$ & $2$ & $3$ \\
+          $x = i^k$ & $1$ & $i$ & $-1$ & $-i$ \\
+          \midrule
+          $A = 1{+}2x$ & $3$ & $1{+}2i$ & $-1$ & $1{-}2i$ \\
+          $B = 3{+}x$  & $4$ & $3{+}i$ & $2$ & $3{-}i$ \\
+          \midrule
+          $C = A\cdot B$ & $12$ & $1{+}7i$ & $-2$ & $1{-}7i$ \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+      {\scriptsize $(1{+}2i)(3{+}i) = 3 + i + 6i + 2i^2 = 1 + 7i$.}
     \end{column}
-    \begin{column}{0.4\textwidth}
-      \begin{exampleblock}{Exemplo ($n=4$)}
-        \[
-          V_4 = \begin{pmatrix}
-            1 & 1 & 1 & 1\\
-            1 & i & -1 & -i\\
-            1 & -1 & 1 & -1\\
-            1 & -i & -1 & i
-          \end{pmatrix}
-        \]
-        \[
-          V_4 \begin{pmatrix}0\\1\\2\\3\end{pmatrix}
-          = \begin{pmatrix}6\\ -2-2i\\ -2\\ -2+2i\end{pmatrix}
-        \]
-        {\small Ex.: linha 3 tem expoentes $0,3,6,9 \equiv 0,3,2,1 \pmod 4$.}
-      \end{exampleblock}
+    \begin{column}{0.46\textwidth}
+      \small
+      \textbf{3. Interpolar} ($c_j = \frac14\sum_k C_k (-i)^{kj}$):
+      \begin{align*}
+        c_0 &= \tfrac14(12 + 1{+}7i - 2 + 1{-}7i) = 3\\
+        c_1 &= \tfrac14(12 + (7{-}i) + 2 + (7{+}i)) = 7\\
+        c_2 &= \tfrac14(12 - (1{+}7i) - 2 - (1{-}7i)) = 2\\
+        c_3 &= \tfrac14(12 + (i{-}7) + 2 + (-7{-}i)) = 0
+      \end{align*}
     \end{column}
   \end{columns}
 \end{frame}
@@ -813,13 +906,12 @@
       \vspace{6pt}
       \raggedright
       \begin{block}{Combinação (linhas 9--12)}
-        \begin{pseudo}[\scriptsize]{}
+        {\scriptsize\rmfamily\setlength{\parindent}{0pt}%
           \setcounter{pcline}{8}%
           \li \FOR $k = 0$ \TO $n/2 - 1$
           \li[1] $y_k = \yev_k + \omega\,\yod_k$
           \li[1] $y_{k+n/2} = \yev_k - \omega\,\yod_k$
-          \li[1] $\omega = \omega\,\omega_n$
-        \end{pseudo}
+          \li[1] $\omega = \omega\,\omega_n$\par}
       \end{block}
     \end{column}
     \begin{column}{0.46\textwidth}
@@ -889,145 +981,39 @@
 \end{frame}
 
 % =====================================================================
-\section{Interpolação e DFT inversa}
+\section{A FFT inversa}
 % =====================================================================
 
-\begin{frame}{A inversa de $V_n$}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      Para interpolar, precisamos de $a = V_n^{-1} y$.
-      \begin{block}{Teorema 30.7}
-        Para $j,k = 0,\dots,n-1$, a entrada $(j,k)$ de $V_n^{-1}$ é
-        \[
-          \big[V_n^{-1}\big]_{jk} = \w{-jk}/n.
-        \]
-      \end{block}
-      \textbf{Prova}: entrada $(k,k')$ de $V_n^{-1}V_n$:
-      \[
-        \sum_{j=0}^{n-1} \frac{\w{-jk}}{n}\,\w{jk'} = \frac{1}{n}\sum_{j=0}^{n-1}\w{j(k'-k)}
-      \]
-      $= 1$ se $k'=k$; e $= 0$ caso contrário, pelo \textbf{lema do somatório}
-      ($-(n-1) \le k'-k \le n-1$, logo $n \nmid k'-k$).
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \small
-      \begin{exampleblock}{Exemplo ($n=2$, $\omega_2 = -1$)}
-        \[
-          V_2 = \begin{pmatrix} 1 & 1\\ 1 & -1\end{pmatrix},\quad
-          V_2^{-1} = \frac12\begin{pmatrix} 1 & 1\\ 1 & -1\end{pmatrix}
-        \]
-        Conferindo: $V_2^{-1}V_2 = \frac12\begin{pmatrix} 2 & 0\\ 0 & 2\end{pmatrix} = I$
-      \end{exampleblock}
-      \begin{exampleblock}{Exemplo ($n=4$, $\w[4]{-1} = -i$)}
-        \[
-          V_4^{-1} = \frac14\begin{pmatrix}
-            1 & 1 & 1 & 1\\
-            1 & -i & -1 & i\\
-            1 & -1 & 1 & -1\\
-            1 & i & -1 & -i
-          \end{pmatrix}
-        \]
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
 \begin{frame}{DFT inversa com a FFT}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \vspace{-6pt}
-      \begin{align*}
-        \text{DFT inversa:}\quad a_j &= \frac{1}{n}\sum_{k=0}^{n-1} y_k\, \w{-kj}\\
-        \text{DFT:}\quad y_k &= \sum_{j=0}^{n-1} a_j\,\w{kj}
-      \end{align*}
-      Basta modificar a \proc{FFT}:
-      \begin{enumerate}
-        \item trocar os papéis de $a$ e $y$;
-        \item usar $\omega_n^{-1} = e^{-2\pi i/n}$ no lugar de $\omega_n$ (linha 3);
-        \item dividir cada elemento do resultado por $n$.
-      \end{enumerate}
-      $\Rightarrow$ $\DFT_n^{-1}$ também em \textbf{$\Theta(n\lg n)$}.
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \begin{pseudo}[\small]{\proc{Inverse-FFT}$(y, n)$}
+        \li \IF $n \eqq 1$
+        \li[1] \RETURN $y$ \Cm{caso base: $a_0 = y_0$}
+        \li $\omega_n = e^{-2\pi i/n}$ \Cm{raiz inversa $\omega_n^{-1}$}
+        \li $\omega = 1$
+        \li $y^{\mathrm{even}} = (y_0, y_2, \dots, y_{n-2})$ \Cm{pares}
+        \li $y^{\mathrm{odd}} = (y_1, y_3, \dots, y_{n-1})$ \Cm{ímpares}
+        \li $a^{\mathrm{even}} = \proc{Inverse-FFT}(y^{\mathrm{even}}, n/2)$
+        \li $a^{\mathrm{odd}} = \proc{Inverse-FFT}(y^{\mathrm{odd}}, n/2)$
+        \li \FOR $k = 0$ \TO $n/2 - 1$ \Cm{$\omega = \w{-k}$}
+        \li[1] $a_k = (a^{\mathrm{even}}_k + \omega\,a^{\mathrm{odd}}_k)/2$
+        \li[1] $a_{k+n/2} = (a^{\mathrm{even}}_k - \omega\,a^{\mathrm{odd}}_k)/2$ \Cm{divide por $2$}
+        \li[1] $\omega = \omega\,\omega_n$
+        \li \RETURN $a$
+      \end{pseudo}
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{Exemplo: $\DFT_4^{-1}(6,\,-2{-}2i,\,-2,\,-2{+}2i)$}
-        Potências de $\w[4]{-1} = -i$ para $j=1$: $1,\,-i,\,-1,\,i$.
-        \begin{align*}
-          a_1 &= \tfrac14\big[6 + (-2{-}2i)(-i) + (-2)(-1)\\
-              &\qquad + (-2{+}2i)(i)\big]\\
-              &= \tfrac14\big[6 + (-2{+}2i) + 2 + (-2{-}2i)\big]\\
-              &= \tfrac44 = 1
-        \end{align*}
-        Da mesma forma, $a_0 = \tfrac14(6 - 2 - 2 - 2) = 0$, $a_2 = 2$ e $a_3 = 3$.\\
-        Recuperamos $a = (0,1,2,3)$.
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Teorema da convolução}
-  \begin{block}{Teorema 30.8 (convolução)}
-    Para vetores $a$ e $b$ de comprimento $n$ (potência de 2), completados com zeros até $2n$:
-    \[
-      a \otimes b = \DFT_{2n}^{-1}\big(\DFT_{2n}(a) \cdot \DFT_{2n}(b)\big),
-    \]
-    onde $\cdot$ é o produto componente a componente.
-  \end{block}
-  \vspace{4pt}
-  \centering
-  \begin{tikzpicture}[node distance=0.45cm, bloco/.append style={minimum width=2.1cm}]
-    \node[bloco] (a) {$a,\ b$\\ \scriptsize (coeficientes)};
-    \node[destaque, right=of a] (f) {FFT\\ \scriptsize $\Theta(n\lg n)$};
-    \node[bloco, right=of f] (m) {produto\\ ponto a ponto\\ \scriptsize $\Theta(n)$};
-    \node[destaque, right=of m] (fi) {FFT inversa\\ \scriptsize $\Theta(n\lg n)$};
-    \node[bloco, right=of fi] (c) {$c = a\otimes b$};
-    \draw[seta] (a) -- (f);
-    \draw[seta] (f) -- (m);
-    \draw[seta] (m) -- (fi);
-    \draw[seta] (fi) -- (c);
-  \end{tikzpicture}
-
-  \vspace{8pt}
-  \raggedright
-  {\small Multiplicar polinômios $\equiv$ convoluir seus vetores de coeficientes
-  $\equiv$ multiplicar ponto a ponto no ``domínio da frequência''.}
-\end{frame}
-
-\begin{frame}{Exemplo: $(1+2x)(3+x)$ com a FFT}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.34\textwidth}
       \small
-      \textbf{1. Completar com zeros} ($2n = 4$, $\omega_4 = i$):\\
-      $a = (1,2,0,0)$, \; $b = (3,1,0,0)$
-
-      \vspace{4pt}
-      \textbf{2. Avaliar} ($y_k = A(i^k)$):
-      \begin{center}
-        \begin{tabular}{ccccc}
-          \toprule
-          $k$ & $0$ & $1$ & $2$ & $3$ \\
-          $x = i^k$ & $1$ & $i$ & $-1$ & $-i$ \\
-          \midrule
-          $A = 1{+}2x$ & $3$ & $1{+}2i$ & $-1$ & $1{-}2i$ \\
-          $B = 3{+}x$  & $4$ & $3{+}i$ & $2$ & $3{-}i$ \\
-          \midrule
-          $C = A\cdot B$ & $12$ & $1{+}7i$ & $-2$ & $1{-}7i$ \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-      {\scriptsize $(1{+}2i)(3{+}i) = 3 + i + 6i + 2i^2 = 1 + 7i$.}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \small
-      \textbf{3. Interpolar} ($c_j = \frac14\sum_k C_k (-i)^{kj}$):
-      \begin{align*}
-        c_0 &= \tfrac14(12 + 1{+}7i - 2 + 1{-}7i) = 3\\
-        c_1 &= \tfrac14(12 + (7{-}i) + 2 + (7{+}i)) = 7\\
-        c_2 &= \tfrac14(12 - (1{+}7i) - 2 - (1{-}7i)) = 2\\
-        c_3 &= \tfrac14(12 + (i{-}7) + 2 + (-7{-}i)) = 0
-      \end{align*}
-      \begin{exampleblock}{Resultado}
-        $C(x) = 3 + 7x + 2x^2$ --- igual à convolução direta feita na Introdução.
-      \end{exampleblock}
+      \begin{itemize}
+        \item Calcula a DFT inversa
+          \[
+            a_j = \frac{1}{n}\sum_{k=0}^{n-1} y_k\,\w{-kj}
+          \]
+          com a mesma estrutura da \proc{FFT}.
+        \item A divisão por $2$ nos $\lg n$ níveis da recursão dá o fator $1/n$.
+        \item $\DFT_n^{-1}$ também em $\Theta(n\lg n)$.
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
