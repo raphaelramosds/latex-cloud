@@ -1224,39 +1224,28 @@
 % =====================================================================
 
 \begin{frame}{Fechamento}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \small
-      \textbf{Como as peças se encaixam:}
-      \begin{itemize}
-        \item \textbf{Cancelamento} $\Rightarrow$ \textbf{halving}: os quadrados das raízes
-              são metade delas $\Rightarrow$ subproblemas de tamanho $n/2$.
-        \item $\w{k+n/2} = -\w{k}$ $\Rightarrow$ cada produto serve para duas saídas (\textit{butterfly}).
-        \item \textbf{Somatório} $\Rightarrow$ $V_n^{-1}$ tem forma simples $\Rightarrow$
-              a mesma FFT faz a interpolação.
-        \item Estrutura recursiva $\Rightarrow$ circuito paralelo de profundidade $\Theta(\lg n)$.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \centering\footnotesize
-      \begin{tabular}{@{}lcc@{}}
-        \toprule
-        Operação & Coeficientes & Pontos \\
-        \midrule
-        Avaliar em 1 ponto  & $\Theta(n)$ & --- \\
-        Soma                & $\Theta(n)$ & $\Theta(n)$ \\
-        Multiplicação       & $\Theta(n^2)$ & $\Theta(n)$ \\
-        \midrule
-        \multicolumn{3}{@{}l}{\textit{Conversões}} \\
-        Avaliar em $n$ pontos & \multicolumn{2}{c}{$\Theta(n^2)$} \\
-        Interpolar (Lagrange) & \multicolumn{2}{c}{$\Theta(n^2)$} \\
-        DFT / DFT$^{-1}$ via FFT & \multicolumn{2}{c}{$\Theta(n\lg n)$} \\
-        \midrule
-        \textbf{Multiplicação via FFT} & \multicolumn{2}{c}{$\bm{\Theta(n\lg n)}$} \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
+  \begin{itemize}
+    \item A FFT calcula a DFT em $\Theta(n\lg n)$, em vez de $\Theta(n^2)$, usando
+          \textit{divisão e conquista}.
+    \item O mesmo algoritmo da FFT pode ser adaptado para calcular a FFT inversa.
+    \item É possível definir um fluxo para multiplicar dois polinômios $A$ e $B$ de limite de grau $n$
+          utilizando ambos os algoritmos:
+  \end{itemize}
+
+  \vspace{8pt}
+  \centering
+  \begin{tikzpicture}[node distance=0.4cm]
+    \node[bloco] (ab) {$a_0,\dots,a_{n-1}$\\ $b_0,\dots,b_{n-1}$};
+    \node[bloco, right=4.3cm of ab] (c) {$c_0,\dots,c_{2n-2}$};
+    \node[destaque, below=1.5cm of ab] (pv) {$A(\w[2n]{k}),\,B(\w[2n]{k})$\\ $k=0,\dots,2n-1$};
+    \node[destaque, below=1.5cm of c] (cv) {$C(\w[2n]{k})$\\ $k=0,\dots,2n-1$};
+    \draw[seta, dashed] (ab) -- node[above, font=\footnotesize] {multiplicação comum: $\Theta(n^2)$} (c);
+    \draw[seta] (ab) -- node[left, font=\footnotesize, align=right] {Avaliação\\ (FFT) $\Theta(n\lg n)$} (pv);
+    \draw[seta] (pv) -- node[below, font=\footnotesize] {multiplicação ponto a ponto: $\Theta(n)$} (cv);
+    \draw[seta] (cv) -- node[right, font=\footnotesize, align=left] {Interpolação\\ (FFT inversa) $\Theta(n\lg n)$} (c);
+    \node[left=0.3cm of ab, font=\scriptsize, align=right, text=black] {Representação por\\coeficientes};
+    \node[left=0.3cm of pv, font=\scriptsize, align=right, text=black] {Representação por\\pontos};
+  \end{tikzpicture}
 \end{frame}
 
 \begin{frame}[standout]
