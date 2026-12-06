@@ -756,33 +756,33 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Corretude da combinação}
-  Para $k = 0,1,\dots,n/2-1$:
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
+\begin{frame}{Por que a combinação está correta?}
+  Para todo $k$:
+  \[
+    A(\w{k}) = \Aev(\w{2k}) + \w{k}\,\Aod(\w{2k})
+  \]
+  Então, para $k = 0,1,\dots,n/2-1$:
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
       \textbf{Primeira metade} (linha 10):
       \begin{align*}
-        y_k &= \yev_k + \w{k}\,\yod_k\\
-            &= \Aev(\w{2k}) + \w{k}\,\Aod(\w{2k})\\
-            &= A(\w{k}) \quad\text{(por 30.9)}
+        A(\w{k}) &= \Aev(\w{2k}) + \w{k}\,\Aod(\w{2k})\\
+                 &= \yev_k + \w{k}\,\yod_k\\
+                 &= y_k
       \end{align*}
     \end{column}
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.56\textwidth}
       \textbf{Segunda metade} (linha 11):
       \begin{align*}
-        y_{k+n/2} &= \yev_k - \w{k}\,\yod_k\\
-                  &= \yev_k + \w{k+n/2}\,\yod_k \quad (\w{k+n/2} = -\w{k})\\
-                  &= \Aev(\w{2k+n}) + \w{k+n/2}\,\Aod(\w{2k+n})\\
-                  &= A(\w{k+n/2})
+        A(\w{k+n/2}) &= \Aev(\w{2k+n}) + \w{k+n/2}\,\Aod(\w{2k+n})\\
+                     &\overset{*}{=} \Aev(\w{2k}) - \w{k}\,\Aod(\w{2k})\\
+                     &= \yev_k - \w{k}\,\yod_k\\
+                     &= y_{k+n/2}
       \end{align*}
-      {\small (usando $\w{2k+n} = \w{2k}$.)}
+      {\small $^*$Pelo lema da divisão pela metade:
+      $\w{k+n/2} = \w{k}\,\w{n/2} = (-1)\,\w{k}$.}
     \end{column}
   \end{columns}
-  \vspace{6pt}
-  \begin{exampleblock}{Exemplo ($n=4$, $k=1$)}
-    $\w[4]{1+2} = \w[4]{3} = -i = -\w[4]{1}$: o mesmo produto $i\cdot\yod_1$ é somado em $y_1$
-    e subtraído em $y_3$. Cada multiplicação é aproveitada \textbf{duas vezes}.
-  \end{exampleblock}
 \end{frame}
 
 \begin{frame}{Exemplo completo: $\proc{FFT}((0,1,2,3), 4)$}
@@ -801,17 +801,38 @@
           child { node {$(1,3)\to(4,-2)$}
             child { node {$(1)$} }
             child { node {$(3)$} } };
+        % rótulos dos níveis
+        \foreach \y/\n in {0/4, -1.25/2, -2.5/1}
+          \node[draw=none, fill=none, text=verde, font=\scriptsize\bfseries]
+            at (-3.0, \y) {$n=\n$};
       \end{tikzpicture}
 
       \vspace{4pt}
       {\scriptsize Cada nó: entrada $\to$ DFT retornada.}
+
+      \vspace{6pt}
+      \raggedright
+      \begin{block}{Combinação (linhas 9--12)}
+        \begin{pseudo}[\scriptsize]{}
+          \setcounter{pcline}{8}%
+          \li \FOR $k = 0$ \TO $n/2 - 1$
+          \li[1] $y_k = \yev_k + \omega\,\yod_k$
+          \li[1] $y_{k+n/2} = \yev_k - \omega\,\yod_k$
+          \li[1] $\omega = \omega\,\omega_n$
+        \end{pseudo}
+      \end{block}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \small
-      \textbf{Nível $n=2$} ($\omega_2 = -1$, só $k=0$, $\omega=1$):
+      \footnotesize
+      \textbf{Nível $n=2$, entrada $(0,2)$} ($\omega_2 = -1$), $\yev = (0)$, $\yod = (2)$:
       \begin{itemize}
-        \item $(0,2)$: $y_0 = 0+2 = 2$, \; $y_1 = 0-2 = -2$
-        \item $(1,3)$: $y_0 = 1+3 = 4$, \; $y_1 = 1-3 = -2$
+        \item $k=0$, $\omega = 1$:\\
+          $y_0 = 0 + 2 = 2$, \; $y_1 = 0 - 2 = -2$
+      \end{itemize}
+      \textbf{Nível $n=2$, entrada $(1,3)$} ($\omega_2 = -1$), $\yev = (1)$, $\yod = (3)$:
+      \begin{itemize}
+        \item $k=0$, $\omega = 1$:\\
+          $y_0 = 1 + 3 = 4$, \; $y_1 = 1 - 3 = -2$
       \end{itemize}
       \textbf{Nível $n=4$} ($\omega_4 = i$), $\yev = (2,-2)$, $\yod = (4,-2)$:
       \begin{itemize}
@@ -821,7 +842,6 @@
           $y_1 = -2 + i(-2) = -2-2i$\\
           $y_3 = -2 - i(-2) = -2+2i$
       \end{itemize}
-      Mesmo resultado do cálculo direto da DFT.
     \end{column}
   \end{columns}
 \end{frame}
@@ -954,7 +974,7 @@
   \end{block}
   \vspace{4pt}
   \centering
-  \begin{tikzpicture}[node distance=0.5cm]
+  \begin{tikzpicture}[node distance=0.45cm, bloco/.append style={minimum width=2.1cm}]
     \node[bloco] (a) {$a,\ b$\\ \scriptsize (coeficientes)};
     \node[destaque, right=of a] (f) {FFT\\ \scriptsize $\Theta(n\lg n)$};
     \node[bloco, right=of f] (m) {produto\\ ponto a ponto\\ \scriptsize $\Theta(n)$};
