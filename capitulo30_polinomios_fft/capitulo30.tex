@@ -835,19 +835,15 @@
       \small
       \begin{itemize}
         \item \textbf{Linhas 1--2}: caso base, $y_0 = a_0\,\w[1]{0} = a_0$.
-        \item \textbf{Linhas 5--8}: dividir e resolver recursivamente:
-          \[
-            \yev_k = \Aev(\w[n/2]{k}) = \Aev(\w{2k})
-          \]
-          (lema do cancelamento), e igual para $\yod_k$.
-        \item \textbf{Linhas 9--12}: combinar. O valor $\omega$ é atualizado
-              iterativamente para não recalcular $\w{k}$.
+        \item \textbf{Linhas 5--8}: dividir. Separa os coeficientes de índice
+          par ($a^{\mathrm{even}}$) e ímpar ($a^{\mathrm{odd}}$) e chama a \proc{FFT}
+          em cada metade. Cada chamada resolve um problema com metade do tamanho
+          e devolve $\yev$ e $\yod$.
+        \item \textbf{Linhas 9--12}: combinar. Calcula-se, ao mesmo tempo, a
+          primeira e a segunda metade do vetor resultado ($y_k$ e $y_{k+n/2}$),
+          aplicando o lema da divisão pela metade, que nos garante a existência
+          de $n/2$ raízes repetidas.
       \end{itemize}
-      \vspace{-4pt}
-      \begin{alertblock}{Halving em ação}
-        \small Os $n$ quadrados $(\w{k})^2$ são só as $n/2$ raízes
-        $(n/2)$-ésimas: dois subproblemas $\DFT_{n/2}$ \textit{do mesmo tipo}.
-      \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
