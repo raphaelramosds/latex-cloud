@@ -1005,17 +1005,15 @@
         \li[1] $a_j = a_j / n$ \Cm{fator $1/n$}
         \li \RETURN $a$
       \end{pseudo}
-      \vspace{6pt}
-      \small
-      \begin{itemize}
-        \item A função \proc{Inverse-FFT}$'$ é a \proc{FFT} com $\omega_n^{-1}$ no lugar de
-          $\omega_n$: devolve $n$ vezes o resultado.
-        \item No final, dividir tudo por $n$ dá
-          \[
-            a_j = \frac{1}{n}\sum_{k=0}^{n-1} y_k\,\w{-kj},
-          \]
-          que é exatamente o resultado da DFT inversa.
-      \end{itemize}
+      \vspace{8pt}
+      \begin{block}{Observação}
+        \small
+        Em \proc{Inverse-FFT}, dividir tudo por $n$ dá
+        \[
+          a_j = \frac{1}{n}\sum_{k=0}^{n-1} y_k\,\w{-kj},
+        \]
+        que é exatamente o resultado da DFT inversa.
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}
