@@ -981,71 +981,41 @@
 
 \begin{frame}{DFT inversa com a FFT}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.62\textwidth}
-      \begin{pseudo}[\small]{\proc{Inverse-FFT}$(y, n)$}
+    \begin{column}{0.58\textwidth}
+      \begin{pseudo}[\small]{\proc{Inverse-FFT}$'(y, n)$}
         \li \IF $n \eqq 1$
-        \li[1] \RETURN $y$ \Cm{caso base: $a_0 = y_0$}
+        \li[1] \RETURN $y$
         \li $\omega_n = e^{-2\pi i/n}$ \Cm{raiz inversa $\omega_n^{-1}$}
         \li $\omega = 1$
-        \li $y^{\mathrm{even}} = (y_0, y_2, \dots, y_{n-2})$ \Cm{pares}
-        \li $y^{\mathrm{odd}} = (y_1, y_3, \dots, y_{n-1})$ \Cm{ímpares}
-        \li $a^{\mathrm{even}} = \proc{Inverse-FFT}(y^{\mathrm{even}}, n/2)$
-        \li $a^{\mathrm{odd}} = \proc{Inverse-FFT}(y^{\mathrm{odd}}, n/2)$
-        \li \FOR $k = 0$ \TO $n/2 - 1$ \Cm{$\omega = \w{-k}$}
-        \li[1] $a_k = (a^{\mathrm{even}}_k + \omega\,a^{\mathrm{odd}}_k)/2$
-        \li[1] $a_{k+n/2} = (a^{\mathrm{even}}_k - \omega\,a^{\mathrm{odd}}_k)/2$ \Cm{divide por $2$}
+        \li $y^{\mathrm{even}} = (y_0, y_2, \dots, y_{n-2})$
+        \li $y^{\mathrm{odd}} = (y_1, y_3, \dots, y_{n-1})$
+        \li $a^{\mathrm{even}} = \proc{Inverse-FFT}'(y^{\mathrm{even}}, n/2)$
+        \li $a^{\mathrm{odd}} = \proc{Inverse-FFT}'(y^{\mathrm{odd}}, n/2)$
+        \li \FOR $k = 0$ \TO $n/2 - 1$
+        \li[1] $a_k = a^{\mathrm{even}}_k + \omega\,a^{\mathrm{odd}}_k$
+        \li[1] $a_{k+n/2} = a^{\mathrm{even}}_k - \omega\,a^{\mathrm{odd}}_k$
         \li[1] $\omega = \omega\,\omega_n$
         \li \RETURN $a$
       \end{pseudo}
     \end{column}
-    \begin{column}{0.34\textwidth}
+    \begin{column}{0.38\textwidth}
+      \begin{pseudo}[\small]{\proc{Inverse-FFT}$(y, n)$}
+        \li $a = \proc{Inverse-FFT}'(y, n)$
+        \li \FOR $j = 0$ \TO $n - 1$
+        \li[1] $a_j = a_j / n$ \Cm{fator $1/n$}
+        \li \RETURN $a$
+      \end{pseudo}
+      \vspace{6pt}
       \small
       \begin{itemize}
-        \item Calcula a DFT inversa
+        \item A função \proc{Inverse-FFT}$'$ é a \proc{FFT} com $\omega_n^{-1}$ no lugar de
+          $\omega_n$: devolve $n$ vezes o resultado.
+        \item No final, dividir tudo por $n$ dá
           \[
-            a_j = \frac{1}{n}\sum_{k=0}^{n-1} y_k\,\w{-kj}
+            a_j = \frac{1}{n}\sum_{k=0}^{n-1} y_k\,\w{-kj},
           \]
-          com a mesma estrutura da \proc{FFT}.
-        \item A divisão por $2$ nos $\lg n$ níveis da recursão dá o fator $1/n$.
-        \item $\DFT_n^{-1}$ também em $\Theta(n\lg n)$.
+          que é exatamente o resultado da DFT inversa.
       \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Por que dividir por $2$?}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \small
-      A DFT inversa tem o fator $1/n$. Cada chamada recursiva de tamanho $n/2$
-      já devolve a inversa correta, isto é, já dividida por $n/2$:
-      \[
-        a^{\mathrm{even}}_k = \frac{1}{n/2}\sum_{j=0}^{n/2-1} y_{2j}\,\w[n/2]{-kj},
-        \qquad
-        a^{\mathrm{odd}}_k = \frac{1}{n/2}\sum_{j=0}^{n/2-1} y_{2j+1}\,\w[n/2]{-kj}.
-      \]
-      Separando a soma de $a_k$ em pares e ímpares:
-      \[
-        a_k = \frac{1}{n}\Big[\tfrac{n}{2}\,a^{\mathrm{even}}_k
-              + \w{-k}\,\tfrac{n}{2}\,a^{\mathrm{odd}}_k\Big]
-            = \frac{a^{\mathrm{even}}_k + \w{-k}\,a^{\mathrm{odd}}_k}{2}.
-      \]
-      As metades já trazem $1/(n/2)$; falta só um fator $1/2$.
-    \end{column}
-    \begin{column}{0.40\textwidth}
-      \begin{block}{Visão global}
-        \small
-        São $\lg n$ níveis de recursão, cada um dividindo por $2$:
-        \[
-          \Big(\tfrac{1}{2}\Big)^{\lg n} = \frac{1}{n}.
-        \]
-      \end{block}
-      \begin{exampleblock}{Exemplo ($n=2$)}
-        \small
-        $a_0 = (y_0 + y_1)/2$, \quad $a_1 = (y_0 - y_1)/2$,\\[2pt]
-        que é $\frac{1}{2}\sum_k y_k (-1)^{kj}$.
-      \end{exampleblock}
-      {\footnotesize Alternativa: não dividir na recursão e dividir tudo por $n$ no final.}
     \end{column}
   \end{columns}
 \end{frame}
