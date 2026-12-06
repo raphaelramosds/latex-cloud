@@ -557,7 +557,7 @@
 
 \begin{frame}{Lema do somatório}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.56\textwidth}
       \begin{block}{Lema 30.6 (somatório)}
         Para todo inteiro $n\ge1$ e inteiro $k\neq 0$ \textbf{não divisível} por $n$:
         \[
@@ -565,22 +565,27 @@
         \]
       \end{block}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{exampleblock}{Exemplos ($n=4$)}
-        \begin{itemize}
-          \item $k=1$: $1 + i + (-1) + (-i) = 0$
-          \item $k=2$: $1 + (-1) + 1 + (-1) = 0$
-          \item $k=4$ ($4 \mid 4$): $1+1+1+1 = 4 \neq 0$\\
-                {\small por isso a hipótese é necessária.}
-        \end{itemize}
-      \end{exampleblock}
+    \begin{column}{0.40\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.75]
-        \draw[gray!60, dashed] (0,0) circle (1);
+      \begin{tikzpicture}[scale=1.25]
+        \draw[black, ->] (-1.4,0) -- (1.4,0) node[right, font=\tiny] {Re};
+        \draw[black, ->] (0,-1.4) -- (0,1.4) node[above, font=\tiny] {Im};
+        \draw[black, dashed] (0,0) circle (1);
         \foreach \k in {0,1,2,3}
-          \draw[->, thick, laranja] (0,0) -- ({90*\k}:1);
-        \node[font=\tiny, align=center] at (2.6,0) {vetores\\ simétricos:\\ soma $=0$};
+          \draw[->, thick, black] (0,0) -- ({90*\k}:1);
+        \foreach \k in {0,1,2,3}
+          \fill[black] ({90*\k}:1) circle (1.5pt);
+        % raízes quartas da unidade: w_4^k
+        \node[font=\scriptsize, above right] at (1,0)  {$\w[4]{0}=1$};
+        \node[font=\scriptsize, above left]  at (-1,0) {$\w[4]{2}=-1$};
+        \node[font=\scriptsize, above right] at (0,1)  {$\w[4]{1}=i$};
+        \node[font=\scriptsize, below right] at (0,-1) {$\w[4]{3}=-i$};
       \end{tikzpicture}
+
+      \vspace{4pt}
+      {\footnotesize Raízes quartas da unidade ($n=4$).\\
+        Pares simétricos se anulam:\\
+        $1 + (-1) = 0$ \quad $i + (-i) = 0$}
     \end{column}
   \end{columns}
 \end{frame}
