@@ -518,41 +518,45 @@
           \item $\w[4]{2} = i^2 = -1$ \;\;(corolário)
         \end{itemize}
       \end{exampleblock}
-      {\small \textbf{Intuição}: o ângulo $2\pi\frac{dk}{dn}$ é o mesmo que $2\pi\frac{k}{n}$ ---
-      a fração simplifica.}
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Lema da divisão pela metade (\textit{halving})}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Lema 30.5 (halving)}
-        Se $n>0$ é par, os \textbf{quadrados} das $n$ raízes $n$-ésimas da unidade são
-        as $n/2$ raízes $(n/2)$-ésimas da unidade, \textbf{cada uma duas vezes}.
-      \end{block}
-      \begin{alertblock}{Por que importa}
-        \small Garante que os subproblemas recursivos da FFT têm \textbf{metade} do tamanho.
-      \end{alertblock}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{exampleblock}{Exemplo ($n=4$)}
-        \centering
-        \begin{tabular}{cccc}
-          \toprule
-          $k$ & $\w[4]{k}$ & $(\w[4]{k})^2$ & $=\w[2]{k \bmod 2}$ \\
-          \midrule
-          $0$ & $1$  & $1$  & $\w[2]{0}$ \\
-          $1$ & $i$  & $-1$ & $\w[2]{1}$ \\
-          $2$ & $-1$ & $1$  & $\w[2]{0}$ \\
-          $3$ & $-i$ & $-1$ & $\w[2]{1}$ \\
-          \bottomrule
-        \end{tabular}\\[4pt]
-        \raggedright
-        4 pontos $\{1,i,-1,-i\}$ viram só 2 pontos $\{1,-1\}$, cada um repetido.
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
+  \begin{block}{Lema 30.5 (halving)}
+    Se $n>0$ é par, os \textit{quadrados} das $n$ raízes $n$-ésimas da unidade são
+    as $n/2$ raízes $(n/2)$-ésimas da unidade, \textit{cada uma duas vezes}.
+  \end{block}
+
+  \begin{exampleblock}{Exemplo ($n=4$)}
+    \vspace{2pt}
+    \begin{minipage}[c]{0.44\linewidth}
+      \centering
+      \begin{tabular}{cccc}
+        \toprule
+        $k$ & $\w[4]{k}$ & $(\w[4]{k})^2$ & $=\w[2]{k \bmod 2}$ \\
+        \midrule
+        $0$ & $1$  & $1$  & $\w[2]{0}$ \\
+        $1$ & $i$  & $-1$ & $\w[2]{1}$ \\
+        $2$ & $-1$ & $1$  & $\w[2]{0}$ \\
+        $3$ & $-i$ & $-1$ & $\w[2]{1}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.53\linewidth}
+      \small
+      Ao elevar $\w[4]{k}$ ao quadrado, os 4 pontos $\{1,i,-1,-i\}$ viram
+      só 2 pontos $\{1,-1\}$, cada um repetido.
+
+      \vspace{4pt}
+      Então não precisamos calcular as 4 raízes quartas da unidade:
+      bastam as 2 raízes quadradas \mbox{$\w[2]{0}=1$} e \mbox{$\w[2]{1}=-1$}.
+
+      \vspace{4pt}
+      A FFT usa isso na divisão: cada metade do polinômio é avaliada
+      em $n/2$ pontos, não em $n$.
+    \end{minipage}
+  \end{exampleblock}
 \end{frame}
 
 \begin{frame}{Lema do somatório}
