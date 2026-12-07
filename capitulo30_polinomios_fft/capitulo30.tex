@@ -1230,17 +1230,17 @@
         \foreach \t in {0,2} {
           \draw[bf] (1.0,\t) -- (1.0,\t+1);
           \node[bfdot] at (1.0,\t) {}; \node[bfdot] at (1.0,\t+1) {};
-          \node[font=\tiny, anchor=north west, inner sep=1pt] at (1.0,\t+1) {$1$};
+          \node[font=\tiny, anchor=north west, inner sep=1pt] at (1.0,\t+1) {$\w[2]{0}$};
         }
         % valores intermediários
         \foreach \p/\v in {0/2,1/{-2},2/4,3/{-2}}
           \node[font=\scriptsize, fill=normal text.bg, inner sep=1pt, text=black] at (2.4,\p) {$\v$};
         % estágio 2
-        \foreach \j/\tw in {0/1,1/i} {
+        \foreach \j in {0,1} {
           \pgfmathsetmacro{\x}{3.6+0.6*\j}
           \draw[bf] (\x,\j) -- (\x,\j+2);
           \node[bfdot] at (\x,\j) {}; \node[bfdot] at (\x,\j+2) {};
-          \node[font=\tiny, anchor=north west, inner sep=1pt] at (\x,\j+2) {$\tw$};
+          \node[font=\tiny, anchor=north west, inner sep=1pt] at (\x,\j+2) {$\w[4]{\j}$};
         }
         \foreach \p/\v in {0/{y_0=6},1/{y_1=-2-2i},2/{y_2=-2},3/{y_3=-2+2i}}
           \node[font=\scriptsize, anchor=west] at (6.2,\p) {$\v$};
