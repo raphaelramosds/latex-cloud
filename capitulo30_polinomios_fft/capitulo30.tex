@@ -812,7 +812,27 @@
   \end{exampleblock}
 \end{frame}
 
-\begin{frame}{O procedimento \proc{FFT}}
+\begin{frame}{Simplificando a avaliação}
+  \begin{itemize}
+    \item Ao avaliar $A(x)$ em $x = \w{k}$, obtemos $y_k$, o $k$-ésimo elemento de $\DFT_n(a)$:
+      \[ A(\w{k}) = \Aev(\w{2k}) + \w{k}\,\Aod(\w{2k}). \]
+    \item Pelo lema do cancelamento, $\w{2k} = \w[n/2]{k}$.
+    \item Pelo lema da divisão pela metade, os $n$ quadrados são só as $n/2$
+          raízes $(n/2)$-ésimas, cada uma repetida duas vezes.
+    \item Não precisamos avaliar $\Aev$ e $\Aod$ nos $n$ pontos $\w{2k}$,
+          $k = 0,\dots,n-1$, apenas nos $n/2$ pontos $\w[n/2]{k}$,
+          $k = 0,\dots,n/2-1$. Então, para esses $k$:
+      \[ y_k = \yev_k + \w{k}\,\yod_k, \qquad
+         y_{k+n/2} = \yev_k - \w{k}\,\yod_k, \]
+      pois $\w{k+n/2} = -\w{k}$.
+    \item Cada metade é uma DFT$_{n/2}$: o mesmo argumento se repete
+          em $n/4$, $n/8$, \dots\ pontos, até o caso base, com $1$ ponto.
+    \item Essa forma de otimizar o cálculo da DFT é chamada de
+          \textbf{Fast Fourier Transform} (FFT).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A função \proc{FFT}}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{pseudo}[\small]{\proc{FFT}$(a, n)$}
@@ -839,40 +859,11 @@
           par ($a^{\mathrm{even}}$) e ímpar ($a^{\mathrm{odd}}$) e chama a \proc{FFT}
           em cada metade. Cada chamada resolve um problema com metade do tamanho
           e devolve $\yev$ e $\yod$.
-        \item \textbf{Linhas 9--12}: combinar. Calcula-se, ao mesmo tempo, a
-          primeira e a segunda metade do vetor resultado ($y_k$ e $y_{k+n/2}$),
-          aplicando o lema da divisão pela metade, que nos garante a existência
-          de $n/2$ raízes repetidas.
+        \item \textbf{Linhas 9--12}: combinar. Em cada iteração, o mesmo par
+          $(\yev_k, \yod_k)$ gera $y_k$ e $y_{k+n/2}$: os quadrados se repetem
+          (lema da divisão pela metade) e o fator troca de sinal,
+          $\w{k+n/2} = -\w{k}$. A linha 12 mantém $\omega = \w{k}$.
       \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Por que a combinação está correta?}
-  Para todo $k$:
-  \[
-    A(\w{k}) = \Aev(\w{2k}) + \w{k}\,\Aod(\w{2k})
-  \]
-  Então, para $k = 0,1,\dots,n/2-1$:
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.42\textwidth}
-      \textbf{Primeira metade} (linha 10):
-      \begin{align*}
-        A(\w{k}) &= \Aev(\w{2k}) + \w{k}\,\Aod(\w{2k})\\
-                 &= \yev_k + \w{k}\,\yod_k\\
-                 &= y_k
-      \end{align*}
-    \end{column}
-    \begin{column}{0.56\textwidth}
-      \textbf{Segunda metade} (linha 11):
-      \begin{align*}
-        A(\w{k+n/2}) &= \Aev(\w{2k+n}) + \w{k+n/2}\,\Aod(\w{2k+n})\\
-                     &\overset{*}{=} \Aev(\w{2k}) - \w{k}\,\Aod(\w{2k})\\
-                     &= \yev_k - \w{k}\,\yod_k\\
-                     &= y_{k+n/2}
-      \end{align*}
-      {\small $^*$Pelo lema da divisão pela metade:
-      $\w{k+n/2} = \w{k}\,\w{n/2} = (-1)\,\w{k}$.}
     \end{column}
   \end{columns}
 \end{frame}
