@@ -1018,6 +1018,51 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Análise da FFT inversa}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \proc{Inverse-FFT}$'$ tem a mesma estrutura da \proc{FFT}:
+      \[
+        T'(n) = 2T'(n/2) + \Theta(n) = \Theta(n\lg n).
+      \]
+      \proc{Inverse-FFT} chama \proc{Inverse-FFT}$'$ e divide os
+      coeficientes por $n$:
+      \[
+        T(n) = T'(n) + \Theta(n) = \Theta(n\lg n).
+      \]
+      \begin{block}{Resultado}
+        A FFT inversa calcula a DFT inversa em $\Theta(n\lg n)$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.72,
+          lv/.style={font=\scriptsize, anchor=west}]
+        \foreach \y/\m/\c in {0/1/{$n$}, -1/2/{$n/2$}, -2/4/{$n/4$}} {
+          \pgfmathsetmacro{\bw}{4.0/\m}
+          \foreach \j in {1,...,\m} {
+            \draw[fill=verdeclaro, draw=verde] ({(\j-1)*\bw+0.05},\y-0.3) rectangle ({\j*\bw-0.05},\y+0.3);
+            \node[font=\tiny] at ({(\j-0.5)*\bw},\y) {\c};
+          }
+          \node[lv] at (4.15,\y) {$\Theta(n)$};
+        }
+        \node[font=\small] at (2,-2.75) {$\vdots$};
+        \foreach \j in {1,...,16}
+          \draw[fill=verdeclaro, draw=verde] ({(\j-1)*0.25+0.02},-3.4) rectangle ({\j*0.25-0.02},-3.1);
+        \node[lv] at (4.15,-3.25) {$\Theta(n)$};
+        \draw[decorate, decoration={brace, amplitude=5pt, mirror}]
+          (-0.15,0.3) -- (-0.15,-3.4) node[midway, left=6pt, font=\scriptsize, align=center] {$\lg n$ níveis\\ (\proc{Inverse-FFT}$'$)};
+        % divisão final por n
+        \draw[fill=gray!15, draw=gray!70!black] (0.05,-4.3) rectangle (3.95,-3.8);
+        \node[font=\tiny] at (2,-4.05) {$a_j = a_j/n$};
+        \node[lv] at (4.15,-4.05) {$\Theta(n)$};
+        \node[font=\scriptsize, left=6pt, align=center] at (-0.15,-4.05) {divisão\\ por $n$};
+      \end{tikzpicture}\\[4pt]
+      {\small $\lg n$ níveis $\times$ $\Theta(n)$ por nível, mais $\Theta(n)$ no final.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 % =====================================================================
 \section{Circuitos da FFT}
 % =====================================================================
