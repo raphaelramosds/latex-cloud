@@ -259,7 +259,11 @@
         com os $x_k$ \textbf{distintos} e $y_k = A(x_k)$.
       \end{block}
       \begin{itemize}
-        \item \textbf{Avaliação}: coeficientes $\to$ pontos (Horner em $n$ pontos: $\Theta(n^2)$).
+        \item \textbf{Avaliação}: coeficientes $\to$ pontos.
+          \begin{itemize}
+            \item Horner avalia $A$ em um ponto em $\Theta(n)$.
+            \item Repetindo para os $n$ pontos: $n \cdot \Theta(n) = \Theta(n^2)$.
+          \end{itemize}
         \item \textbf{Interpolação}: pontos $\to$ coeficientes.
         \item Há infinitas representações por pontos: qualquer escolha de $n$ pontos distintos serve.
       \end{itemize}
@@ -276,8 +280,8 @@
       \end{exampleblock}
       \centering
       \begin{tikzpicture}[scale=0.55]
-        \draw[->, gray] (-1.8,0) -- (1.8,0) node[right, font=\tiny] {$x$};
-        \draw[->, gray] (0,-0.3) -- (0,3.4) node[above, font=\tiny] {$y$};
+        \draw[->, black] (-1.8,0) -- (1.8,0) node[right, font=\tiny] {$x$};
+        \draw[->, black] (0,-0.3) -- (0,3.4) node[above, font=\tiny] {$y$};
         \draw[black, thick, domain=-1.45:1.05, samples=40]
           plot (\x, {(1 + 2*\x + 3*\x*\x)/2});
         \foreach \p/\q in {0/1, 1/6, -1/2}
