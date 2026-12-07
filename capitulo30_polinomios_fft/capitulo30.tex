@@ -1067,6 +1067,20 @@
 \section{Circuitos da FFT}
 % =====================================================================
 
+\begin{frame}{Da recursão ao circuito}
+  A \proc{FFT} recursiva pode ser desenrolada em um \textit{circuito}: em vez de
+  chamadas recursivas, os dados passam por $\lg n$ estágios de operações
+  que podem ser feitas em paralelo.
+
+  \vspace{6pt}
+  Para montar esse circuito, precisamos de duas peças:
+
+  \begin{itemize}
+    \item Operação \textit{butterfly}
+    \item Inversão de bits
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Operação \textit{butterfly}}
   \begin{columns}[c]
     \begin{column}{0.48\textwidth}
@@ -1116,16 +1130,42 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Permutação por inversão de bits}
+\begin{frame}{Inversão de bits}
   \begin{columns}[c]
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.40\textwidth}
+      \small
+      \begin{exampleblock}{Exemplo ($\lg n = 3$ bits)}
+        \centering\footnotesize
+        \renewcommand{\arraystretch}{0.9}
+        \begin{tabular}{cccc}
+          \toprule
+          $k$ & binário & invertido & $\mathrm{rev}(k)$ \\
+          \midrule
+          $0$ & $000$ & $000$ & $0$ \\
+          $1$ & $001$ & $100$ & $4$ \\
+          $2$ & $010$ & $010$ & $2$ \\
+          $3$ & $011$ & $110$ & $6$ \\
+          $4$ & $100$ & $001$ & $1$ \\
+          $5$ & $101$ & $101$ & $5$ \\
+          $6$ & $110$ & $011$ & $3$ \\
+          $7$ & $111$ & $111$ & $7$ \\
+          \bottomrule
+        \end{tabular}
+      \end{exampleblock}
+      \begin{block}{Por que inverter os bits?}
+        \footnotesize
+        O circuito faz a recursão de baixo para cima, a partir das folhas.
+        Por isso, as entradas devem chegar na ordem das folhas: $\mathrm{rev}(k)$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.58\textwidth}
       \centering
       \begin{tikzpicture}[
-          level distance=1.0cm,
-          level 1/.style={sibling distance=3.6cm},
-          level 2/.style={sibling distance=1.8cm},
-          level 3/.style={sibling distance=0.9cm},
-          every node/.style={tnode, font=\tiny}]
+          level distance=1.25cm,
+          level 1/.style={sibling distance=4.0cm},
+          level 2/.style={sibling distance=2.0cm},
+          level 3/.style={sibling distance=1.0cm},
+          every node/.style={tnode, font=\scriptsize}]
         \node {$(a_0,a_1,a_2,a_3,a_4,a_5,a_6,a_7)$}
           child { node {$(a_0,a_2,a_4,a_6)$}
             child { node {$(a_0,a_4)$}
@@ -1137,26 +1177,10 @@
               child { node[fill=verdeclaro] {$a_1$} } child { node[fill=verdeclaro] {$a_5$} } }
             child { node {$(a_3,a_7)$}
               child { node[fill=verdeclaro] {$a_3$} } child { node[fill=verdeclaro] {$a_7$} } } };
-      \end{tikzpicture}\\[2pt]
-      {\scriptsize Árvore de chamadas recursivas da \proc{FFT} para $n=8$.}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      As folhas aparecem na ordem $0,4,2,6,1,5,3,7$: o elemento $a_k$ vai para a posição
-      $\mathrm{rev}(k)$ (bits de $k$ invertidos).
-      \begin{exampleblock}{Exemplo ($\lg n = 3$ bits)}
-        \centering\small
-        \begin{tabular}{cccc}
-          \toprule
-          $k$ & binário & invertido & $\mathrm{rev}(k)$ \\
-          \midrule
-          $1$ & $001$ & $100$ & $4$ \\
-          $3$ & $011$ & $110$ & $6$ \\
-          $6$ & $110$ & $011$ & $3$ \\
-          \bottomrule
-        \end{tabular}
-      \end{exampleblock}
-      {\small Motivo: em cada nível, o bit menos significativo decide se o índice vai
-      para a esquerda (par) ou direita (ímpar).}
+      \end{tikzpicture}\\[10pt]
+      {\fontsize{7}{8.5}\selectfont Árvore de chamadas recursivas da \proc{FFT} para $n=8$.
+        As folhas aparecem na ordem $0,4,2,6,1,5,3,7$: o elemento $a_k$ vai
+        para a posição $\mathrm{rev}(k)$ (bits de $k$ invertidos).\par}
     \end{column}
   \end{columns}
 \end{frame}
