@@ -832,7 +832,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{A função \proc{FFT}}
+\begin{frame}{O algoritmo da \proc{FFT}}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{pseudo}[\small]{\proc{FFT}$(a, n)$}
@@ -859,10 +859,10 @@
           par ($a^{\mathrm{even}}$) e ímpar ($a^{\mathrm{odd}}$) e chama a \proc{FFT}
           em cada metade. Cada chamada resolve um problema com metade do tamanho
           e devolve $\yev$ e $\yod$.
-        \item \textbf{Linhas 9--12}: combinar. Em cada iteração, o mesmo par
-          $(\yev_k, \yod_k)$ gera $y_k$ e $y_{k+n/2}$: os quadrados se repetem
-          (lema da divisão pela metade) e o fator troca de sinal,
-          $\w{k+n/2} = -\w{k}$. A linha 12 mantém $\omega = \w{k}$.
+        \item \textbf{Linhas 9--12}: combinar. A mesma raiz da unidade
+          $\omega = \w{k}$ é utilizada no cálculo de $y_k$ e $y_{k+n/2}$,
+          elementos da primeira e da segunda metade de $y$, para
+          $k = 0,\dots,n/2-1$.
       \end{itemize}
     \end{column}
   \end{columns}
